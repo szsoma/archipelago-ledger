@@ -1,8 +1,10 @@
+import type { PortId } from '@archipelago/content';
 import type {
   GameCommand,
   GameView,
   TradeIntent,
   TradeQuote,
+  VoyageQuote,
   WorkerRequest,
   WorkerResponse,
   WorldState,
@@ -81,6 +83,18 @@ export class SimulationClient {
     });
     if (response.type !== 'TRADE_QUOTE') {
       throw new Error('Expected TRADE_QUOTE response');
+    }
+    return response.quote;
+  }
+
+  async quoteVoyage(destination: PortId): Promise<VoyageQuote> {
+    const response = await this.send({
+      requestId: this.nextRequestId(),
+      type: 'QUOTE_VOYAGE',
+      destination,
+    });
+    if (response.type !== 'VOYAGE_QUOTE') {
+      throw new Error('Expected VOYAGE_QUOTE response');
     }
     return response.quote;
   }

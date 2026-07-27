@@ -17,7 +17,7 @@ export function App({
 }) {
   const [screen, setScreen] = useState<ScreenId>('map');
   const content = {
-    map: <MapScreen view={view} />,
+    map: <MapScreen view={view} actions={actions} />,
     port: <PortScreen view={view} actions={actions} />,
     fleet: <FleetScreen view={view} />,
     ledger: <LedgerScreen view={view} />,

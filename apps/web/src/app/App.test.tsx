@@ -6,9 +6,14 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 
+vi.mock('../map/create-map-scene', () => ({
+  createMapScene: vi.fn().mockResolvedValue({ destroy: vi.fn() }),
+}));
+
 const actions = {
   command: vi.fn(),
   quoteTrade: vi.fn(),
+  quoteVoyage: vi.fn(),
   exportBackup: vi.fn(),
   importBackup: vi.fn(),
   startNewGame: vi.fn(),

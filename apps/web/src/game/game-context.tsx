@@ -1,8 +1,10 @@
+import type { PortId } from '@archipelago/content';
 import type {
   GameCommand,
   GameView,
   TradeIntent,
   TradeQuote,
+  VoyageQuote,
 } from '@archipelago/simulation';
 import {
   createContext,
@@ -18,6 +20,7 @@ import type { GameController } from './game-controller';
 export interface GameActions {
   command(command: GameCommand): Promise<void>;
   quoteTrade(intent: TradeIntent): Promise<TradeQuote>;
+  quoteVoyage(destination: PortId): Promise<VoyageQuote>;
   exportBackup(): Promise<Blob>;
   importBackup(blob: Blob): Promise<void>;
   startNewGame(): Promise<void>;
@@ -68,6 +71,7 @@ export function GameProvider({
     () => ({
       command: (command) => controller.command(command),
       quoteTrade: (intent) => controller.quoteTrade(intent),
+      quoteVoyage: (destination) => controller.quoteVoyage(destination),
       exportBackup: () => controller.exportBackup(),
       importBackup: async (blob) => {
         setStatus('loading');

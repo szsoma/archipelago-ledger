@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { DomainErrorCode } from './errors';
 import type { WorldState } from './model';
 import type { TradeQuote } from './trade';
+import type { VoyageQuote } from './travel';
 import type { GameView, GameViewPatch } from './view';
 
 const TradeIntentSchema = z.object({
@@ -51,6 +52,11 @@ export const WorkerRequestSchema = z.discriminatedUnion('type', [
   }),
   z.object({
     requestId: z.string().min(1),
+    type: z.literal('QUOTE_VOYAGE'),
+    destination: z.enum(PORT_IDS),
+  }),
+  z.object({
+    requestId: z.string().min(1),
     type: z.literal('SNAPSHOT'),
   }),
 ]);
@@ -61,6 +67,7 @@ export type WorkerResponse =
   | { requestId: string; type: 'READY'; view: GameView }
   | { requestId: string; type: 'PATCH'; patch: GameViewPatch }
   | { requestId: string; type: 'TRADE_QUOTE'; quote: TradeQuote }
+  | { requestId: string; type: 'VOYAGE_QUOTE'; quote: VoyageQuote }
   | { requestId: string; type: 'SNAPSHOT'; snapshot: WorldState }
   | {
       requestId: string;

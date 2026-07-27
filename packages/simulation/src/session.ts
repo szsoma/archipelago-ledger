@@ -5,6 +5,7 @@ import type { WorldState } from './model';
 import { WorkerRequestSchema, type WorkerResponse } from './protocol';
 import { parseSnapshot } from './snapshot';
 import { quoteTrade } from './trade';
+import { quoteVoyage } from './travel';
 import { diffGameView, toGameView, type GameView } from './view';
 
 export class SimulationSession {
@@ -51,6 +52,13 @@ export class SimulationSession {
           requestId: request.requestId,
           type: 'TRADE_QUOTE',
           quote: quoteTrade(this.state, request.intent),
+        };
+      }
+      if (request.type === 'QUOTE_VOYAGE') {
+        return {
+          requestId: request.requestId,
+          type: 'VOYAGE_QUOTE',
+          quote: quoteVoyage(this.state, request.destination),
         };
       }
       if (request.type === 'SNAPSHOT') {

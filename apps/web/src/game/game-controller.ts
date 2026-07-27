@@ -1,8 +1,10 @@
+import type { PortId } from '@archipelago/content';
 import type {
   GameCommand,
   GameView,
   TradeIntent,
   TradeQuote,
+  VoyageQuote,
 } from '@archipelago/simulation';
 import { exportLatestBackup, importBackup } from '../persistence/backup';
 import type { SaveRepository } from '../persistence/save-repository';
@@ -50,6 +52,10 @@ export class GameController {
 
   quoteTrade(intent: TradeIntent): Promise<TradeQuote> {
     return this.client.quoteTrade(intent);
+  }
+
+  quoteVoyage(destination: PortId): Promise<VoyageQuote> {
+    return this.client.quoteVoyage(destination);
   }
 
   exportBackup(): Promise<Blob> {

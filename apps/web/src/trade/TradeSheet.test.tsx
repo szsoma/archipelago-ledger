@@ -30,6 +30,7 @@ describe('TradeSheet', () => {
         actions={{
           command,
           quoteTrade,
+          quoteVoyage: vi.fn(),
           exportBackup: vi.fn(),
           importBackup: vi.fn(),
           startNewGame: vi.fn(),
