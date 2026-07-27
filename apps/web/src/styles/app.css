@@ -99,3 +99,79 @@ td {
     border-right: 1px solid var(--color-sea-700);
   }
 }
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.button-pair {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.cards {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.cards > li,
+.quote {
+  padding: var(--space-3);
+  background: var(--color-sea-900);
+  border: 1px solid var(--color-sea-700);
+  border-radius: var(--radius);
+}
+
+.trade-sheet {
+  width: min(100% - 1rem, 32rem);
+  max-height: calc(100dvh - 1rem);
+  margin: auto auto 0;
+  padding: var(--space-4);
+  color: var(--color-foam);
+  background: var(--color-sea-900);
+  border: 1px solid var(--color-brass);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.trade-sheet::backdrop {
+  background: #000a;
+}
+
+.trade-sheet label {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.trade-sheet input {
+  width: 100%;
+}
+
+.sticky-actions {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  background: var(--color-sea-900);
+}
+
+.warning,
+[role='alert'] {
+  color: var(--color-parchment);
+  border-left: 0.25rem solid var(--color-coral);
+  padding-left: var(--space-2);
+}
+
+@media (min-width: 50rem) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .trade-sheet {
+    margin: auto;
+    border-radius: var(--radius);
+  }
+}
