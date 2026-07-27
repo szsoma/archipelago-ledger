@@ -64,6 +64,13 @@ export function PortScreen({
   return (
     <section aria-labelledby="port-heading">
       <h2 id="port-heading">{PORTS_BY_ID[portId].name}</h2>
+      <figure className="port-hero">
+        <img
+          src="/art/town.jpg"
+          alt={`Harbor view over ${PORTS_BY_ID[portId].name}`}
+          loading="lazy"
+        />
+      </figure>
       {actionError ? <p role="alert">{actionError}</p> : null}
 
       <div className="table-scroll">

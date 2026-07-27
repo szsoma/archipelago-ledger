@@ -14,7 +14,7 @@ export async function createMapScene(
   await renderer.init({
     antialias: false,
     autoDensity: true,
-    background: '#10283b',
+    backgroundAlpha: 0,
     height: Math.max(host.clientHeight, 1),
     resolution: 1,
     width: Math.max(host.clientWidth, 1),
@@ -24,34 +24,32 @@ export async function createMapScene(
 
   const world = new Container();
 
-  const water = new Graphics().rect(0, 0, 800, 500).fill({ color: 0x10283b });
-  world.addChild(water);
-
   const routes = new Graphics();
   for (const route of ROUTES) {
     const from = PORTS_BY_ID[route.from];
     const to = PORTS_BY_ID[route.to];
     routes.moveTo(from.x * 800, from.y * 500).lineTo(to.x * 800, to.y * 500);
   }
-  routes.stroke({ color: 0x5f8c99, width: 3, alpha: 0.75 });
+  routes.stroke({ color: 0xf0d9a8, width: 3, alpha: 0.85 });
   world.addChild(routes);
 
   for (const port of PORTS) {
     const discovered = discoveredPortIds.includes(port.id);
     const marker = new Graphics()
       .circle(0, 0, discovered ? 11 : 8)
-      .fill({ color: discovered ? 0xd6a84f : 0xd8f0e8 })
-      .stroke({ color: 0x071722, width: 3 });
+      .fill({ color: discovered ? 0xe8c566 : 0xe8f4f1 })
+      .stroke({ color: 0x0b2547, width: 3 });
     marker.position.set(port.x * 800, port.y * 500);
     world.addChild(marker);
 
     const label = new Text({
       text: port.name,
       style: {
-        fill: discovered ? '#f4d9a6' : '#d8f0e8',
+        fill: discovered ? '#f0d9a8' : '#e8f4f1',
         fontFamily: 'system-ui',
         fontSize: 16,
         fontWeight: '600',
+        stroke: { color: '#0b2547', width: 4 },
       },
     });
     label.position.set(port.x * 800 + 15, port.y * 500 - 10);
