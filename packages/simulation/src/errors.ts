@@ -7,7 +7,8 @@ export type DomainErrorCode =
   | 'INSUFFICIENT_CAPACITY'
   | 'INVALID_DESTINATION'
   | 'CONTRACT_NOT_AVAILABLE'
-  | 'CONTRACT_NOT_COMPLETABLE';
+  | 'CONTRACT_NOT_COMPLETABLE'
+  | 'INVALID_SHIP_PURCHASE';
 
 export class DomainError extends Error {
   constructor(

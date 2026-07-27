@@ -5,5 +5,6 @@ export * from './invariants';
 export * from './market';
 export * from './model';
 export * from './rng';
+export * from './shipyard';
 export * from './trade';
 export * from './travel';
