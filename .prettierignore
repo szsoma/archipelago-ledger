@@ -1,0 +1,11 @@
+docs/references/
+docs/superpowers/specs/
+docs/superpowers/plans/
+.superpowers/
+pnpm-lock.yaml
+dist/
+coverage/
+playwright-report/
+test-results/
+.vite/
+*.tsbuildinfo
