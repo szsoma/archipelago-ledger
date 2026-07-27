@@ -8,6 +8,7 @@ import { createGameDatabase } from './persistence/database';
 import { SaveRepository } from './persistence/save-repository';
 import './styles/tokens.css';
 import './styles/app.css';
+import './pwa';
 
 const database = createGameDatabase();
 const controller = new GameController(

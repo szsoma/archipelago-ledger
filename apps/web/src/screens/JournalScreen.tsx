@@ -1,5 +1,6 @@
 import type { GameView } from '@archipelago/simulation';
 import type { GameActions } from '../game/game-context';
+import { StorageStatus } from '../persistence/StorageStatus';
 
 export function JournalScreen({
   view,
@@ -43,6 +44,8 @@ export function JournalScreen({
           }}
         />
       </label>
+      <h3>Save safety</h3>
+      <StorageStatus />
     </section>
   );
 }
