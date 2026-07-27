@@ -1,5 +1,5 @@
 import { PORTS, PORTS_BY_ID, ROUTES, type PortId } from '@archipelago/content';
-import { Application, Container, Graphics, Text } from 'pixi.js';
+import { CanvasRenderer, Container, Graphics, Text } from 'pixi.js';
 
 export interface MapScene {
   destroy(): void;
@@ -10,19 +10,19 @@ export async function createMapScene(
   discoveredPortIds: readonly PortId[],
   onSelectPort: (portId: PortId) => void,
 ): Promise<MapScene> {
-  const app = new Application();
-  await app.init({
+  const renderer = new CanvasRenderer();
+  await renderer.init({
     antialias: false,
     autoDensity: true,
     background: '#10283b',
-    resolution: Math.min(window.devicePixelRatio, 2),
-    resizeTo: host,
+    height: Math.max(host.clientHeight, 1),
+    resolution: 1,
+    width: Math.max(host.clientWidth, 1),
   });
-  app.canvas.setAttribute('aria-hidden', 'true');
-  host.appendChild(app.canvas);
+  renderer.canvas.setAttribute('aria-hidden', 'true');
+  host.appendChild(renderer.canvas);
 
   const world = new Container();
-  app.stage.addChild(world);
 
   const water = new Graphics().rect(0, 0, 800, 500).fill({ color: 0x10283b });
   world.addChild(water);
@@ -43,9 +43,6 @@ export async function createMapScene(
       .fill({ color: discovered ? 0xd6a84f : 0xd8f0e8 })
       .stroke({ color: 0x071722, width: 3 });
     marker.position.set(port.x * 800, port.y * 500);
-    marker.eventMode = 'static';
-    marker.cursor = 'pointer';
-    marker.on('pointertap', () => onSelectPort(port.id));
     world.addChild(marker);
 
     const label = new Text({
@@ -62,21 +59,39 @@ export async function createMapScene(
   }
 
   const resize = (): void => {
-    world.scale.set(app.screen.width / 800, app.screen.height / 500);
+    renderer.resize(
+      Math.max(host.clientWidth, 1),
+      Math.max(host.clientHeight, 1),
+      1,
+    );
+    world.scale.set(renderer.screen.width / 800, renderer.screen.height / 500);
+    renderer.render(world);
   };
   resize();
-  app.renderer.on('resize', resize);
+
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(host);
+  const selectNearestPort = (event: PointerEvent): void => {
+    const bounds = renderer.canvas.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width;
+    const y = (event.clientY - bounds.top) / bounds.height;
+    const nearest = PORTS.map((port) => ({
+      port,
+      distance: Math.hypot(port.x - x, port.y - y),
+    })).sort((left, right) => left.distance - right.distance)[0];
+    if (nearest && nearest.distance <= 0.08) onSelectPort(nearest.port.id);
+  };
+  renderer.canvas.addEventListener('pointerup', selectNearestPort);
 
   let destroyed = false;
   return {
     destroy() {
       if (destroyed) return;
       destroyed = true;
-      app.renderer.off('resize', resize);
-      app.destroy(
-        { removeView: true },
-        { children: true, texture: false, textureSource: false },
-      );
+      resizeObserver.disconnect();
+      renderer.canvas.removeEventListener('pointerup', selectNearestPort);
+      world.destroy({ children: true, texture: false, textureSource: false });
+      renderer.destroy({ removeView: true });
     },
   };
 }

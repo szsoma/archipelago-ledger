@@ -6,7 +6,7 @@ import type {
 } from '@archipelago/simulation';
 import { useEffect, useRef, useState } from 'react';
 import type { GameActions } from '../game/game-context';
-import { createMapScene, type MapScene } from '../map/create-map-scene';
+import type { MapScene } from '../map/create-map-scene';
 
 export function MapScreen({
   view,
@@ -34,14 +34,29 @@ export function MapScreen({
     if (!host) return;
     let disposed = false;
     let scene: MapScene | null = null;
-    void createMapScene(host, view.discoveredPortIds, setSelected).then(
-      (created) => {
-        if (disposed) created.destroy();
-        else scene = created;
-      },
-    );
+    host.dataset.mapReady = 'false';
+    void import('../map/create-map-scene')
+      .then(({ createMapScene }) =>
+        createMapScene(host, view.discoveredPortIds, setSelected),
+      )
+      .then((created) => {
+        if (disposed) {
+          created.destroy();
+          return;
+        }
+        scene = created;
+        host.dataset.mapReady = 'true';
+      })
+      .catch((reason: unknown) => {
+        if (!disposed) {
+          setError(
+            reason instanceof Error ? reason.message : 'Map rendering failed',
+          );
+        }
+      });
     return () => {
       disposed = true;
+      delete host.dataset.mapReady;
       scene?.destroy();
     };
   }, [view.discoveredPortIds]);

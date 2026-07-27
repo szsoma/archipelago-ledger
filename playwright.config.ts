@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
+  workers: 1,
   retries: process.env.CI ? 2 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
@@ -13,7 +14,7 @@ export default defineConfig({
     {
       name: 'mobile',
       use: {
-        ...devices['iPhone 13'],
+        ...devices['Pixel 5'],
         viewport: { width: 360, height: 800 },
       },
     },
@@ -25,6 +26,6 @@ export default defineConfig({
   webServer: {
     command: 'pnpm --filter @archipelago/web preview --host 127.0.0.1',
     port: 4173,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
   },
 });

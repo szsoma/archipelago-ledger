@@ -63,4 +63,20 @@ describe('SaveRepository', () => {
     await expect(importBackup(blob, repository)).rejects.toThrow(/checksum/i);
     expect(await repository.loadLatest()).toBeNull();
   });
+
+  it('falls back to the newest valid snapshot when the latest is corrupt', async () => {
+    database = createGameDatabase(`fallback-test-${crypto.randomUUID()}`);
+    const repository = new SaveRepository(database);
+    const older = createWorld(42);
+    const newest = createWorld(42);
+    newest.revision = 1;
+    await repository.saveAutosave(older);
+    await repository.saveAutosave(newest);
+
+    const latest = (await repository.listAutosaves())[0];
+    if (!latest) throw new Error('Expected latest autosave');
+    await database.saves.update(latest.id, { checksum: '0'.repeat(64) });
+
+    expect((await repository.loadLatest())?.revision).toBe(0);
+  });
 });

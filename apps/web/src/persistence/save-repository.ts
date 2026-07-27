@@ -1,4 +1,4 @@
-import type { WorldState } from '@archipelago/simulation';
+import { parseSnapshot, type WorldState } from '@archipelago/simulation';
 import type { GameDatabase, SaveRecord } from './database';
 
 const MAX_AUTOSAVES = 10;
@@ -62,21 +62,30 @@ export class SaveRepository {
   }
 
   async loadLatest(): Promise<WorldState | null> {
-    const autosave = (await this.listAutosaves())[0];
-    const suspend = await this.database.saves.get('suspend');
-    const record =
-      !autosave ||
-      (suspend &&
-        (suspend.revision > autosave.revision ||
-          (suspend.revision === autosave.revision &&
-            suspend.createdAt > autosave.createdAt)))
-        ? suspend
-        : autosave;
-    if (!record) return null;
-    if ((await sha256(record.snapshot)) !== record.checksum) {
-      throw new Error(`Save checksum mismatch for ${record.id}`);
+    const candidates = [
+      ...(await this.listAutosaves()),
+      ...(await this.database.saves.where('kind').equals('suspend').toArray()),
+    ].sort(
+      (left, right) =>
+        right.revision - left.revision || right.createdAt - left.createdAt,
+    );
+
+    let checksumFailure: Error | null = null;
+    for (const record of candidates) {
+      if ((await sha256(record.snapshot)) !== record.checksum) {
+        checksumFailure = new Error(`Save checksum mismatch for ${record.id}`);
+        continue;
+      }
+      try {
+        return parseSnapshot(structuredClone(record.snapshot));
+      } catch (error) {
+        checksumFailure =
+          error instanceof Error ? error : new Error('Save validation failed');
+      }
     }
-    return structuredClone(record.snapshot);
+
+    if (checksumFailure && candidates.length > 0) throw checksumFailure;
+    return null;
   }
 
   async clearAll(): Promise<void> {
