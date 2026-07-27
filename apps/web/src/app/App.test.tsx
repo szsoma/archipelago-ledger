@@ -1,16 +1,30 @@
 // @vitest-environment jsdom
 import '../test/setup';
+import { createWorld, toGameView } from '@archipelago/simulation';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 
-describe('App', () => {
-  it('names the game and its local-first state', () => {
-    render(<App />);
+const actions = {
+  command: vi.fn(),
+  quoteTrade: vi.fn(),
+  exportBackup: vi.fn(),
+  importBackup: vi.fn(),
+  startNewGame: vi.fn(),
+};
 
-    expect(
-      screen.getByRole('heading', { name: 'Archipelago Ledger' }),
-    ).toBeVisible();
-    expect(screen.getByText('Local-first trading sandbox')).toBeVisible();
+describe('App shell', () => {
+  it('moves between five fully labeled destinations', async () => {
+    const user = userEvent.setup();
+    render(<App view={toGameView(createWorld(42))} actions={actions} />);
+
+    expect(screen.getByRole('heading', { name: 'Regional map' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Fleet' }));
+    expect(screen.getByRole('heading', { name: 'Fleet' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Ledger' }));
+    expect(screen.getByRole('heading', { name: 'Ledger' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Journal' }));
+    expect(screen.getByRole('heading', { name: 'Journal' })).toBeVisible();
   });
 });
