@@ -5,5 +5,9 @@
     "noEmit": true,
     "tsBuildInfoFile": "../../node_modules/.cache/web.tsbuildinfo"
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "vite.config.ts"],
+  "references": [
+    { "path": "../../packages/content/tsconfig.json" },
+    { "path": "../../packages/simulation/tsconfig.json" }
+  ]
 }
