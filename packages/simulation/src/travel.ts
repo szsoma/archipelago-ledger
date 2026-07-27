@@ -4,6 +4,7 @@ import {
   type PortId,
   type RouteDefinition,
 } from '@archipelago/content';
+import { expireContracts } from './contracts';
 import { DomainError } from './errors';
 import { assertWorldInvariants } from './invariants';
 import { advanceHours } from './market';
@@ -92,7 +93,7 @@ export function depart(input: WorldState, destination: PortId): WorldState {
     message: `Departed ${quote.from} for ${quote.to}; ${quote.hours} hours and ${quote.cost} crowns expected.`,
   });
   assertWorldInvariants(state);
-  return state;
+  return expireContracts(state);
 }
 
 export function advanceToNextEvent(input: WorldState): WorldState {

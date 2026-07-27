@@ -1,3 +1,4 @@
+export * from './contracts';
 export * from './create-world';
 export * from './errors';
 export * from './invariants';

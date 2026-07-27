@@ -11,6 +11,7 @@ import {
   type CargoHold,
   type WorldState,
 } from './model';
+import { generateContracts } from './contracts';
 import { randomInt } from './rng';
 
 const emptyCargo = (): CargoHold =>
@@ -45,7 +46,7 @@ export function createWorld(seed: number): WorldState {
     }),
   ) as WorldState['markets'];
 
-  return {
+  const state: WorldState = {
     schemaVersion: SCHEMA_VERSION,
     simulationVersion: SIMULATION_VERSION,
     contentVersion: CONTENT_VERSION,
@@ -77,4 +78,6 @@ export function createWorld(seed: number): WorldState {
       },
     ],
   };
+  state.contracts = generateContracts(state);
+  return state;
 }
