@@ -1,0 +1,66 @@
+// @vitest-environment jsdom
+import 'fake-indexeddb/auto';
+import { createWorld } from '@archipelago/simulation';
+import { afterEach, describe, expect, it } from 'vitest';
+import { exportLatestBackup, importBackup } from './backup';
+import { createGameDatabase, type GameDatabase } from './database';
+import { SaveRepository } from './save-repository';
+
+let database: GameDatabase | null = null;
+
+afterEach(async () => {
+  database?.close();
+  if (database) await database.delete();
+  database = null;
+});
+
+describe('SaveRepository', () => {
+  it('commits the newest snapshot before retaining ten autosaves', async () => {
+    database = createGameDatabase(`save-test-${crypto.randomUUID()}`);
+    const repository = new SaveRepository(database);
+
+    for (let revision = 0; revision < 11; revision += 1) {
+      const state = createWorld(42);
+      state.revision = revision;
+      await repository.saveAutosave(state);
+    }
+
+    const saves = await repository.listAutosaves();
+    expect(saves).toHaveLength(10);
+    expect(saves.map((save) => save.revision)).toEqual([
+      10, 9, 8, 7, 6, 5, 4, 3, 2, 1,
+    ]);
+    expect((await repository.loadLatest())?.revision).toBe(10);
+  });
+
+  it('round-trips an exact validated backup', async () => {
+    database = createGameDatabase(`backup-test-${crypto.randomUUID()}`);
+    const repository = new SaveRepository(database);
+    const expected = createWorld(77);
+    expected.revision = 4;
+    await repository.saveAutosave(expected);
+
+    const backup = await exportLatestBackup(repository);
+    await database.saves.clear();
+    const imported = await importBackup(backup, repository);
+
+    expect(imported).toEqual(expected);
+    expect(await repository.loadLatest()).toEqual(expected);
+  });
+
+  it('rejects a backup whose checksum does not match', async () => {
+    database = createGameDatabase(`corrupt-test-${crypto.randomUUID()}`);
+    const repository = new SaveRepository(database);
+    const blob = new Blob([
+      JSON.stringify({
+        format: 'archipelago-ledger-backup',
+        version: 1,
+        checksum: 'wrong',
+        snapshot: createWorld(5),
+      }),
+    ]);
+
+    await expect(importBackup(blob, repository)).rejects.toThrow(/checksum/i);
+    expect(await repository.loadLatest()).toBeNull();
+  });
+});
