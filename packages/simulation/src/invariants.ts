@@ -50,8 +50,8 @@ export function assertWorldInvariants(state: WorldState): void {
 
   if (
     state.location.kind === 'at-sea' &&
-    state.location.voyage.arrivalHour <= state.nowHour
+    state.location.voyage.arrivalHour < state.nowHour
   ) {
-    throw new Error('Active voyage must end in the future');
+    throw new Error('Active voyage cannot end in the past');
   }
 }
