@@ -35,7 +35,7 @@ export function createWorld(seed: number): WorldState {
       return [
         port.id,
         {
-          stock: stock as MarketVector,
+          stock: stock,
           lastNetFlow: Object.fromEntries(
             GOOD_IDS.map((goodId) => [goodId, 0]),
           ) as MarketVector,

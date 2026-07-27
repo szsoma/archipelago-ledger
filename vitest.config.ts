@@ -6,10 +6,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html'],
     },
-    include: [
-      'apps/**/*.test.{ts,tsx}',
-      'packages/**/*.test.ts',
-    ],
+    include: ['apps/**/*.test.{ts,tsx}', 'packages/**/*.test.ts'],
     restoreMocks: true,
   },
 });

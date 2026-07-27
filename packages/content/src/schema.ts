@@ -67,8 +67,9 @@ export function validateContent(): void {
     const current = pending.pop();
     if (!current || visited.has(current)) continue;
     visited.add(current);
-    for (const neighbor of adjacency.get(current as (typeof PORT_IDS)[number]) ??
-      []) {
+    for (const neighbor of adjacency.get(
+      current as (typeof PORT_IDS)[number],
+    ) ?? []) {
       pending.push(neighbor);
     }
   }
