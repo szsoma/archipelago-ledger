@@ -3,6 +3,7 @@
   "references": [
     { "path": "./tsconfig.tools.json" },
     { "path": "./packages/content" },
+    { "path": "./packages/simulation" },
     { "path": "./apps/web" }
   ]
 }
