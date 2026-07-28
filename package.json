@@ -12,6 +12,7 @@
     "build": "pnpm -r --if-present build",
     "check:bundle": "node scripts/check-build-budget.mjs",
     "dev": "pnpm --filter @archipelago/web dev",
+    "optimize-assets": "node scripts/optimize-assets.mjs",
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "test": "vitest run",

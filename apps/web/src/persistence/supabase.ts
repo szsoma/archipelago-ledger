@@ -59,6 +59,9 @@ export async function upsertRemoteSave(
 
 export async function deleteRemoteSave(slot = 'autosave'): Promise<void> {
   if (!supabase) return;
-  const { error } = await supabase.from('save_states').delete().eq('slot', slot);
+  const { error } = await supabase
+    .from('save_states')
+    .delete()
+    .eq('slot', slot);
   if (error) throw error;
 }

@@ -6,8 +6,7 @@ import { GameProvider, useGame } from './game/game-context';
 import { createBrowserSimulationClient } from './game/simulation-client';
 import { createGameDatabase } from './persistence/database';
 import { SaveRepository } from './persistence/save-repository';
-import './styles/tokens.css';
-import './styles/app.css';
+import './styles/index.css';
 import './pwa';
 
 const database = createGameDatabase();
@@ -26,14 +25,20 @@ function GameRoot() {
   const { status, error, view, actions } = useGame();
   if (status === 'error') {
     return (
-      <main className="boot-cover">
-        <div className="boot-cover-frame">
-          <h1>Save recovery needed</h1>
+      <main className="grid min-h-dvh place-items-center p-4">
+        <div className="max-w-md border-(--spacing-frame-border) border-brass bg-gradient-to-b from-wood-500 to-wood-700 p-3 text-center shadow-[inset_0_0_0_2px_var(--color-wood-900),0_6px_0_rgb(0_0_0_/_0.4)] [clip-path:polygon(0_0.375rem,0.375rem_0.375rem,0.375rem_0,calc(100%-0.375rem)_0,calc(100%-0.375rem)_0.375rem,100%_0.375rem,100%_calc(100%-0.375rem),calc(100%-0.375rem)_calc(100%-0.375rem),calc(100%-0.375rem)_100%,0.375rem_100%,0.375rem_calc(100%-0.375rem),0_calc(100%-0.375rem))]">
+          <h1 className="text-parchment [text-shadow:0_2px_0_var(--color-wood-900)]">
+            Save recovery needed
+          </h1>
           <p role="alert">{error}</p>
-          <button type="button" onClick={() => void actions.startNewGame()}>
-            Start a new local game
+          <button
+            type="button"
+            className="ledger-btn"
+            onClick={() => void actions.startNewGame()}
+          >
+            <span className="ledger-btn-text">Start a new local game</span>
           </button>
-          <label>
+          <label className="mt-4 grid gap-2 justify-items-start">
             Import a backup
             <input
               type="file"
@@ -42,6 +47,7 @@ function GameRoot() {
                 const file = event.currentTarget.files?.[0];
                 if (file) void actions.importBackup(file);
               }}
+              className="border-0 bg-transparent px-0"
             />
           </label>
         </div>
@@ -50,12 +56,18 @@ function GameRoot() {
   }
   if (status === 'loading' || !view) {
     return (
-      <main className="boot-cover" aria-busy="true">
-        <figure className="boot-cover-frame">
-          <img src="/splash-screen.jpg" alt="" />
-          <figcaption>
-            <h1>Archipelago Ledger</h1>
-            <p>Loading your latest safe harbor…</p>
+      <main className="grid min-h-dvh place-items-center p-4" aria-busy="true">
+        <figure className="m-0 max-w-md border-(--spacing-frame-border) border-brass bg-gradient-to-b from-wood-500 to-wood-700 p-3 text-center shadow-[inset_0_0_0_2px_var(--color-wood-900),0_6px_0_rgb(0_0_0_/_0.4)] [clip-path:polygon(0_0.375rem,0.375rem_0.375rem,0.375rem_0,calc(100%-0.375rem)_0,calc(100%-0.375rem)_0.375rem,100%_0.375rem,100%_calc(100%-0.375rem),calc(100%-0.375rem)_calc(100%-0.375rem),calc(100%-0.375rem)_100%,0.375rem_100%,0.375rem_calc(100%-0.375rem),0_calc(100%-0.375rem))]">
+          <img
+            src="/art/splash-screen.jpg"
+            alt=""
+            className="block w-full border-2 border-wood-900 render-pixelated"
+          />
+          <figcaption className="pt-3">
+            <h1 className="m-0 text-parchment tracking-wide [text-shadow:0_2px_0_var(--color-wood-900)]">
+              Archipelago Ledger
+            </h1>
+            <p className="mb-0 text-foam">Loading your latest safe harbor…</p>
           </figcaption>
         </figure>
       </main>

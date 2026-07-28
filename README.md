@@ -4,14 +4,15 @@ A browser-first Caribbean trading ledger: buy low, sail high, fulfill contracts,
 
 ## Scripts
 
-| Command | Description |
-|---------|-------------|
-| `pnpm dev` | Start the web app dev server |
-| `pnpm test` | Run unit tests with Vitest |
-| `pnpm typecheck` | Type-check the workspace |
-| `pnpm lint` | Run ESLint |
-| `pnpm format:check` | Check Prettier formatting |
-| `pnpm build` | Build all packages and the app |
+| Command                | Description                              |
+| ---------------------- | ---------------------------------------- |
+| `pnpm dev`             | Start the web app dev server             |
+| `pnpm test`            | Run unit tests with Vitest               |
+| `pnpm typecheck`       | Type-check the workspace                 |
+| `pnpm lint`            | Run ESLint                               |
+| `pnpm format:check`    | Check Prettier formatting                |
+| `pnpm build`           | Build all packages and the app           |
+| `pnpm optimize-assets` | Resize/optimize images from `public/raw` |
 
 ## Workspace layout
 
@@ -29,27 +30,28 @@ The interface is styled as a sun-bleached Caribbean sea chart with carved wood a
 
 ## Asset guide
 
-Place image assets directly in `apps/web/public/`. Vite serves them at `/<filename>`.
+Place high-resolution source artwork in `public/raw/` and run `pnpm optimize-assets` to generate the production files in `apps/web/public/`. Vite serves them at `/<filename>`.
 
-| What | Dimensions | Filename | Notes |
-|------|------------|----------|-------|
-| Boot splash / loading cover | 1920×1080 (16:9) | `splash-screen.jpg` | Shown on first load while the game initializes |
-| Port hero image | 1600×600 (16:6) | `town.jpg` | Shown at the top of the Port screen |
-| Regional map background | 1600×1000 (8:5) | `caribbean.gif` | Pixel-art is preferred; used behind the interactive map canvas |
-| Good icons (optional) | 64×64, transparent PNG | `icons/grain.png`, `icons/preserved-food.png`, `icons/timber.png`, `icons/cotton.png`, `icons/hemp.png`, `icons/rum.png` | Currently shown as emoji; swap the `<span>` chips to `<img>` in `StatusBar.tsx` if you want custom art |
-| Port marker icons (optional) | 32×32, transparent PNG | `icons/port.png`, `icons/port-current.png` | Could replace the drawn PIXI circles on the map |
-| Ship portrait / fleet icon (optional) | 1:1, transparent PNG | `icons/ship.png` | Could be used in the Fleet screen |
-| App icons / PWA masks | 192×192 + 512×512 PNG | `icon-192.png`, `icon-512.png`, `maskable-icon.png` | Required if you want installable PWA icons |
+| What                                  | Dimensions             | Source in `public/raw/`                    | Output in `apps/web/public/`                                                                                                 | Notes                                                          |
+| ------------------------------------- | ---------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Boot splash / loading cover           | 1920×1080 (16:9)       | `splash-screen.png`                        | `art/splash-screen.jpg`                                                                                                      | Shown on first load while the game initializes                 |
+| Port hero image                       | 1600×600 (16:6)        | `town.png`                                 | `art/town.jpg`                                                                                                               | Shown at the top of the Port screen                            |
+| Regional map background               | 1600×1000 (8:5)        | `caribbean.png`                            | `art/caribbean.gif`                                                                                                          | Pixel-art is preferred; used behind the interactive map canvas |
+| Good icons                            | 64×64, transparent PNG | `icons/<good-id>.png`                      | `icons/grain.png`, `icons/preserved-food.png`, `icons/timber.png`, `icons/cotton.png`, `icons/hemp.png`, `icons/spirits.png` | Shown as cargo chips in the status bar                         |
+| Port marker icons (optional)          | 32×32, transparent PNG | `icons/port.png`, `icons/port-current.png` | `icons/port.png`, `icons/port-current.png`                                                                                   | Could replace the drawn PIXI circles on the map                |
+| Ship portrait / fleet icon (optional) | 1:1, transparent PNG   | `icons/ship.png`                           | `icons/ship.png`                                                                                                             | Could be used in the Fleet screen                              |
+| App icons / PWA masks                 | 192×192 + 512×512 PNG  | —                                          | `icon-192.png`, `icon-512.png`, `maskable-icon.png`                                                                          | Required if you want installable PWA icons                     |
 
 ### Naming rules
 
-- Use lowercase kebab-case: `town.jpg`, `splash-screen.jpg`, `preserved-food.png`.
+- Use lowercase kebab-case: `town.png`, `splash-screen.png`, `preserved-food.png`.
+- Keep source originals in `public/raw/`; generated outputs live in `apps/web/public/`.
 - GIFs for pixel-art looping backgrounds; JPGs for photographic/painted art; PNGs for icons and anything needing transparency.
-- Match the exact filenames in the table above, or update the CSS and source paths to match your names.
+- Good IDs are defined in `@archipelago/content`; the good named "Rum" uses the id `spirits`, so `public/raw/icons/rum.png` is written to `apps/web/public/icons/spirits.png`.
 
 ## Creating a good icon set
 
 1. Draw each good at 32×32 with a 1–2px dark outline so it pops on both parchment and wood backgrounds.
 2. Keep a consistent 2–3px safe margin and a simple silhouette.
-3. Export as transparent PNG and place at `apps/web/public/icons/<good-id>.png`.
-4. In `apps/web/src/app/StatusBar.tsx`, replace the emoji `<span>` with an `<img src={`/icons/${good.id}.png`} alt="" />`.
+3. Export as transparent PNG and place at `public/raw/icons/<good-id>.png`.
+4. Run `pnpm optimize-assets` to resize and copy the icons into `apps/web/public/icons/`.

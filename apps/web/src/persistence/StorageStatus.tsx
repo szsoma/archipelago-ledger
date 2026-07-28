@@ -47,8 +47,12 @@ export function StorageStatus() {
         This browser may clear local saves when storage is low. Protection
         reduces that risk but does not replace exported backups.
       </p>
-      <button type="button" onClick={() => void requestPersistence()}>
-        Protect local saves
+      <button
+        type="button"
+        className="ledger-btn"
+        onClick={() => void requestPersistence()}
+      >
+        <span className="ledger-btn-text">Protect local saves</span>
       </button>
     </div>
   );

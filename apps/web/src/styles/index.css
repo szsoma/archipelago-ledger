@@ -232,3 +232,9 @@ img {
 dialog::backdrop {
   background: rgb(0 0 0 / 0.6);
 }
+
+[role='alert'] {
+  color: var(--color-parchment);
+  border-left: 0.25rem solid var(--color-coral);
+  padding-left: 0.5rem;
+}
