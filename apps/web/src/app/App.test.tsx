@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import '../test/setup';
+import { GOODS, PORTS_BY_ID } from '@archipelago/content';
 import { createWorld, toGameView } from '@archipelago/simulation';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -31,5 +32,59 @@ describe('App shell', () => {
     expect(screen.getByRole('heading', { name: 'Ledger' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Journal' }));
     expect(screen.getByRole('heading', { name: 'Journal' })).toBeVisible();
+  });
+
+  it('shows location and cargo in the status bar', () => {
+    const view = toGameView(createWorld(42));
+    view.player.cargo.grain.quantity = 12;
+    view.player.cargo.grain.averageCost = 10;
+    render(<App view={view} actions={actions} />);
+
+    if (view.location.kind !== 'docked') {
+      throw new Error('Test expects a docked starting location');
+    }
+    expect(
+      screen.getByRole('heading', { name: 'Archipelago Ledger' }).nextElementSibling,
+    ).toHaveTextContent(PORTS_BY_ID[view.location.portId].name);
+    expect(screen.getByLabelText('Grain: 12 (avg cost 10)')).toBeVisible();
+  });
+
+  it('opens and closes the prices modal', async () => {
+    const user = userEvent.setup();
+    render(<App view={toGameView(createWorld(42))} actions={actions} />);
+
+    await user.click(screen.getByRole('button', { name: '💰 Prices' }));
+    expect(
+      screen.getByRole('heading', { name: 'Market prices' }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('table', { name: 'Buy and sell prices in discovered ports' }),
+    ).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: 'Close prices' }));
+    expect(
+      screen.queryByRole('heading', { name: 'Market prices' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('closes the prices modal with Escape', async () => {
+    const user = userEvent.setup();
+    render(<App view={toGameView(createWorld(42))} actions={actions} />);
+
+    await user.click(screen.getByRole('button', { name: '💰 Prices' }));
+    await user.keyboard('{Escape}');
+    expect(
+      screen.queryByRole('heading', { name: 'Market prices' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('renders a column for every good in the prices table', async () => {
+    const user = userEvent.setup();
+    render(<App view={toGameView(createWorld(42))} actions={actions} />);
+
+    await user.click(screen.getByRole('button', { name: '💰 Prices' }));
+    for (const good of GOODS) {
+      expect(screen.getByText(good.name)).toBeVisible();
+    }
   });
 });

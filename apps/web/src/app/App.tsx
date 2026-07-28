@@ -7,6 +7,7 @@ import { LedgerScreen } from '../screens/LedgerScreen';
 import { MapScreen } from '../screens/MapScreen';
 import { PortScreen } from '../screens/PortScreen';
 import { Navigation, type ScreenId } from './Navigation';
+import { StatusBar } from './StatusBar';
 
 export function App({
   view,
@@ -26,13 +27,7 @@ export function App({
 
   return (
     <div className="app-shell">
-      <header className="status-bar">
-        <div>
-          <h1>Archipelago Ledger</h1>
-          <p>Day {Math.floor(view.nowHour / 24) + 1}</p>
-        </div>
-        <strong>{view.player.money} crowns</strong>
-      </header>
+      <StatusBar view={view} />
       <main className="screen">{content[screen]}</main>
       <Navigation active={screen} onChange={setScreen} />
       <span className="visually-hidden" data-actions-ready={Boolean(actions)}>

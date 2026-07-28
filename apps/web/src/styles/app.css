@@ -40,8 +40,64 @@
   color: var(--color-foam);
 }
 
+/* Status bar layout sections */
+.status-bar-main {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.status-day {
+  color: var(--color-foam);
+  font-size: 0.9rem;
+}
+
+.status-bar-cargo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: center;
+  flex: 1;
+}
+
+.status-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Cargo chips */
+.cargo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-wood-900);
+  background: var(--color-parchment);
+  border: 2px solid var(--color-wood-900);
+  border-radius: 999px;
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.4);
+  cursor: help;
+}
+
+.cargo-icon {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.cargo-qty {
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cargo-empty {
+  color: var(--color-foam);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
 /* Coin medallion for the crown balance */
-.status-bar strong {
+.coin-medallion {
   padding: var(--space-2) var(--space-3);
   color: var(--color-wood-900);
   background: radial-gradient(
@@ -53,6 +109,13 @@
   border-radius: 999px;
   box-shadow: 0 2px 0 rgb(0 0 0 / 0.4);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Small prices button */
+.prices-button {
+  padding-inline: var(--space-3);
+  font-size: 0.95rem;
   white-space: nowrap;
 }
 
@@ -519,5 +582,105 @@ thead th {
     height: fit-content;
     max-height: calc(100dvh - 2rem);
     margin: auto;
+  }
+}
+
+/* --- Prices modal --- */
+
+.prices-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(0 0 0 / 0.6);
+}
+
+.prices-modal-panel {
+  width: min(100%, 56rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  color: var(--color-foam);
+  background: linear-gradient(var(--color-wood-500), var(--color-wood-700));
+  border: var(--frame-border) solid var(--color-brass);
+  box-shadow:
+    inset 0 0 0 2px var(--color-wood-900),
+    0 6px 0 rgb(0 0 0 / 0.4);
+  clip-path: polygon(
+    0 var(--pixel-notch),
+    var(--pixel-notch) var(--pixel-notch),
+    var(--pixel-notch) 0,
+    calc(100% - var(--pixel-notch)) 0,
+    calc(100% - var(--pixel-notch)) var(--pixel-notch),
+    100% var(--pixel-notch),
+    100% calc(100% - var(--pixel-notch)),
+    calc(100% - var(--pixel-notch)) calc(100% - var(--pixel-notch)),
+    calc(100% - var(--pixel-notch)) 100%,
+    var(--pixel-notch) 100%,
+    var(--pixel-notch) calc(100% - var(--pixel-notch)),
+    0 calc(100% - var(--pixel-notch))
+  );
+}
+
+.prices-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--frame-border) solid var(--color-brass);
+}
+
+.prices-modal-header h2 {
+  margin: 0;
+  color: var(--color-parchment);
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.45);
+}
+
+.prices-modal-header button {
+  min-height: 2.5rem;
+  padding-inline: var(--space-3);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.prices-modal-table {
+  margin: var(--space-3);
+}
+
+.prices-modal-table th,
+.prices-modal-table td {
+  text-align: center;
+  white-space: nowrap;
+  padding: var(--space-2) var(--space-2);
+}
+
+.prices-modal-table th:first-child,
+.prices-modal-table td:first-child {
+  text-align: left;
+}
+
+.price-buy {
+  color: #7fdb7f;
+  font-weight: 700;
+}
+
+.price-sell {
+  color: #ff9e9e;
+  font-weight: 700;
+}
+
+/* Status bar responsive tightening */
+@media (max-width: 40rem) {
+  .status-bar {
+    flex-wrap: wrap;
+  }
+
+  .status-bar-cargo {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
   }
 }
