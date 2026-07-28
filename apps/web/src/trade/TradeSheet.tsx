@@ -7,11 +7,15 @@ import type { GameActions } from '../game/game-context';
 export function TradeSheet({
   goodId,
   side,
+  money,
+  maxByCapacity,
   actions,
   onClose,
 }: {
   goodId: GoodId;
   side: 'buy' | 'sell';
+  money: number;
+  maxByCapacity: number;
   actions: GameActions;
   onClose: () => void;
 }) {
@@ -20,6 +24,7 @@ export function TradeSheet({
   const [quote, setQuote] = useState<TradeQuote | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [maxAffordable, setMaxAffordable] = useState<number | null>(null);
   const quantity = Number.parseInt(quantityInput, 10);
 
   useEffect(() => {
@@ -44,6 +49,42 @@ export function TradeSheet({
       active = false;
     };
   }, [actions, goodId, quantity, side]);
+
+  useEffect(() => {
+    let active = true;
+    setMaxAffordable(null);
+
+    async function computeMaxAffordable(): Promise<number> {
+      if (side === 'sell') return maxByCapacity;
+      let low = 0;
+      let high = maxByCapacity;
+      while (low < high) {
+        const mid = Math.ceil((low + high) / 2);
+        try {
+          // quoteTrade rejects unaffordable buys with INSUFFICIENT_MONEY;
+          // both the rejection and an over-budget total lower the ceiling.
+          const next = await actions.quoteTrade({
+            goodId,
+            side,
+            quantity: mid,
+          });
+          if (next.total <= money) low = mid;
+          else high = mid - 1;
+        } catch {
+          high = mid - 1;
+        }
+        if (!active) return 0;
+      }
+      return low;
+    }
+
+    void computeMaxAffordable().then((max) => {
+      if (active) setMaxAffordable(max);
+    });
+    return () => {
+      active = false;
+    };
+  }, [actions, goodId, maxByCapacity, money, side]);
 
   async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();
@@ -72,17 +113,27 @@ export function TradeSheet({
         <h2 id={headingId}>
           {side === 'buy' ? 'Buy' : 'Sell'} {GOODS_BY_ID[goodId].name}
         </h2>
-        <label className="grid gap-2">
-          Quantity
-          <input
-            type="number"
-            min="1"
-            step="1"
-            value={quantityInput}
-            onChange={(event) => setQuantityInput(event.currentTarget.value)}
-            className="w-full border-2 border-brass bg-sea-950 px-2 py-2 text-foam rounded-frame"
-          />
-        </label>
+        <div className="flex items-end gap-2">
+          <label className="grid flex-1 gap-2">
+            Quantity
+            <input
+              type="number"
+              min="1"
+              step="1"
+              value={quantityInput}
+              onChange={(event) => setQuantityInput(event.currentTarget.value)}
+              className="w-full border-2 border-brass bg-sea-950 px-2 py-2 text-foam rounded-frame"
+            />
+          </label>
+          <button
+            type="button"
+            className="ledger-btn px-3 py-2"
+            disabled={!maxAffordable}
+            onClick={() => setQuantityInput(String(maxAffordable))}
+          >
+            <span className="ledger-btn-text text-xs">Max</span>
+          </button>
+        </div>
         {error ? <p role="alert">{error}</p> : null}
         {!error && !quote ? <p aria-live="polite">Calculating quote…</p> : null}
         {quote ? (
@@ -91,6 +142,11 @@ export function TradeSheet({
             className="border-b-wood-900 border-r-wood-900 border-2 border-wood-300 p-3 text-foam shadow-[inset_0_0_0_1px_rgb(247_227_161_/_0.15)] rounded-frame bg-gradient-to-b from-wood-700 to-wood-900"
           >
             <p>Total: {quote.total} crowns</p>
+            <p>
+              Money after trade:{' '}
+              {side === 'buy' ? money - quote.total : money + quote.total}{' '}
+              crowns
+            </p>
             <p>
               First unit {quote.firstUnitPrice}; last unit {quote.lastUnitPrice}
             </p>

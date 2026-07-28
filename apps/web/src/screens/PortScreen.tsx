@@ -44,6 +44,10 @@ export function PortScreen({
   const market = view.markets[portId];
   if (!market) throw new Error(`Missing known market ${portId}`);
   const currentShip = SHIP_CLASSES_BY_ID[view.player.ship.classId];
+  const cargoUsed = Object.values(view.player.cargo).reduce(
+    (total, position) => total + position.quantity,
+    0,
+  );
 
   return (
     <section aria-labelledby="port-heading">
@@ -129,6 +133,7 @@ export function PortScreen({
                       type="button"
                       aria-label={`Buy ${good.name}`}
                       className="ledger-btn px-3 py-2"
+                      disabled={market.stock[good.id] === 0}
                       onClick={() =>
                         setSelectedTrade({ goodId: good.id, side: 'buy' })
                       }
@@ -166,6 +171,7 @@ export function PortScreen({
           ).map((shipClass) => {
             const tradeIn = Math.floor(currentShip.purchasePrice / 2);
             const total = Math.max(0, shipClass.purchasePrice - tradeIn);
+            const fitsCargo = cargoUsed <= shipClass.cargoCapacity;
             return (
               <li
                 key={shipClass.id}
@@ -178,7 +184,12 @@ export function PortScreen({
                 <button
                   type="button"
                   className="ledger-btn"
-                  disabled={view.player.money < total}
+                  disabled={view.player.money < total || !fitsCargo}
+                  title={
+                    fitsCargo
+                      ? undefined
+                      : 'Your current cargo does not fit in this vessel'
+                  }
                   onClick={() =>
                     void runCommand({
                       type: 'BUY_SHIP',
@@ -199,6 +210,15 @@ export function PortScreen({
       {selectedTrade ? (
         <TradeSheet
           {...selectedTrade}
+          money={view.player.money}
+          maxByCapacity={
+            selectedTrade.side === 'buy'
+              ? Math.min(
+                  market.stock[selectedTrade.goodId],
+                  currentShip.cargoCapacity - cargoUsed,
+                )
+              : view.player.cargo[selectedTrade.goodId].quantity
+          }
           actions={actions}
           onClose={() => setSelectedTrade(null)}
         />

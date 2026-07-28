@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '../test/setup';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { TradeSheet } from './TradeSheet';
@@ -26,6 +26,8 @@ describe('TradeSheet', () => {
       <TradeSheet
         goodId="grain"
         side="buy"
+        money={500}
+        maxByCapacity={20}
         onClose={vi.fn()}
         actions={{
           command,
@@ -52,5 +54,52 @@ describe('TradeSheet', () => {
       type: 'TRADE',
       intent: { goodId: 'grain', side: 'buy', quantity: 2 },
     });
+  });
+
+  it('offers a Max button capped by affordability and previews money after trade', async () => {
+    const user = userEvent.setup();
+    const quoteTrade = vi.fn().mockImplementation((intent) => {
+      const total = intent.quantity * 11;
+      if (total > 25) {
+        return Promise.reject(new Error('INSUFFICIENT_MONEY: not enough'));
+      }
+      return Promise.resolve({
+        intent,
+        portId: 'azurehaven',
+        unitPrices: Array.from({ length: intent.quantity }, () => 11),
+        firstUnitPrice: 11,
+        lastUnitPrice: 11,
+        total,
+        slippagePercent: 0,
+        capacityAfter: intent.quantity,
+        averageCostAfter: 11,
+        warning: null,
+      });
+    });
+
+    render(
+      <TradeSheet
+        goodId="grain"
+        side="buy"
+        money={25}
+        maxByCapacity={20}
+        onClose={vi.fn()}
+        actions={{
+          command: vi.fn(),
+          quoteTrade,
+          quoteVoyage: vi.fn(),
+          exportBackup: vi.fn(),
+          importBackup: vi.fn(),
+          startNewGame: vi.fn(),
+        }}
+      />,
+    );
+
+    const maxButton = await screen.findByRole('button', { name: 'Max' });
+    await waitFor(() => expect(maxButton).toBeEnabled());
+    await user.click(maxButton);
+    expect(screen.getByRole('spinbutton', { name: 'Quantity' })).toHaveValue(2);
+    expect(await screen.findByText('Total: 22 crowns')).toBeVisible();
+    expect(screen.getByText('Money after trade: 3 crowns')).toBeVisible();
   });
 });
