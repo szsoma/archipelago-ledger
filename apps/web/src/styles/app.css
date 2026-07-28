@@ -356,7 +356,7 @@ thead th {
   overflow: hidden;
   background:
     linear-gradient(rgb(11 37 71 / 0.28), rgb(11 37 71 / 0.28)),
-    url('/art/caribbean.gif') center / cover;
+    url('/caribbean.gif') center / cover;
   image-rendering: pixelated;
   border: var(--frame-border) solid var(--color-brass);
   box-shadow:

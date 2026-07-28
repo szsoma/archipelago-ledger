@@ -52,7 +52,7 @@ function GameRoot() {
     return (
       <main className="boot-cover" aria-busy="true">
         <figure className="boot-cover-frame">
-          <img src="/art/splash-screen.jpg" alt="" />
+          <img src="/splash-screen.jpg" alt="" />
           <figcaption>
             <h1>Archipelago Ledger</h1>
             <p>Loading your latest safe harbor…</p>

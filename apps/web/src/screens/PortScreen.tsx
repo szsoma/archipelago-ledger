@@ -61,7 +61,7 @@ export function PortScreen({
       <h2 id="port-heading">{PORTS_BY_ID[portId].name}</h2>
       <figure className="port-hero">
         <img
-          src="/art/town.jpg"
+          src="/town.jpg"
           alt={`Harbor view over ${PORTS_BY_ID[portId].name}`}
           loading="lazy"
         />

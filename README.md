@@ -29,14 +29,14 @@ The interface is styled as a sun-bleached Caribbean sea chart with carved wood a
 
 ## Asset guide
 
-Place all image assets in `apps/web/public/art/`. The app references them at `/art/<filename>`.
+Place image assets directly in `apps/web/public/`. Vite serves them at `/<filename>`.
 
-| What | Dimensions | Suggested filename | Notes |
-|------|------------|--------------------|-------|
-| Boot splash / loading cover | 16:9, landscape | `splash-screen.jpg` | Shown on first load while the game initializes |
-| Port hero image | 16:6, landscape | `town.jpg` | Shown at the top of the Port screen |
-| Regional map background | 8:5, looping or large tiling | `caribbean.gif` | Pixel-art is preferred; used behind the interactive map canvas |
-| Good icons (optional) | 32×32 or 64×64, transparent PNG | `icons/grain.png`, `icons/preserved-food.png`, `icons/timber.png`, `icons/cotton.png`, `icons/hemp.png`, `icons/spirits.png` | Currently shown as emoji; drop these files and swap the `<span>` chips to `<img>` if you want custom art |
+| What | Dimensions | Filename | Notes |
+|------|------------|----------|-------|
+| Boot splash / loading cover | 1920×1080 (16:9) | `splash-screen.jpg` | Shown on first load while the game initializes |
+| Port hero image | 1600×600 (16:6) | `town.jpg` | Shown at the top of the Port screen |
+| Regional map background | 1600×1000 (8:5) | `caribbean.gif` | Pixel-art is preferred; used behind the interactive map canvas |
+| Good icons (optional) | 64×64, transparent PNG | `icons/grain.png`, `icons/preserved-food.png`, `icons/timber.png`, `icons/cotton.png`, `icons/hemp.png`, `icons/rum.png` | Currently shown as emoji; swap the `<span>` chips to `<img>` in `StatusBar.tsx` if you want custom art |
 | Port marker icons (optional) | 32×32, transparent PNG | `icons/port.png`, `icons/port-current.png` | Could replace the drawn PIXI circles on the map |
 | Ship portrait / fleet icon (optional) | 1:1, transparent PNG | `icons/ship.png` | Could be used in the Fleet screen |
 | App icons / PWA masks | 192×192 + 512×512 PNG | `icon-192.png`, `icon-512.png`, `maskable-icon.png` | Required if you want installable PWA icons |
