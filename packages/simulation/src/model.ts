@@ -9,6 +9,9 @@ export const SCHEMA_VERSION = 1 as const;
 export const SIMULATION_VERSION = '0.1.0' as const;
 export const CONTENT_VERSION = 'vertical-slice-1' as const;
 
+export const MAX_JOURNAL_ENTRIES = 200;
+export const MAX_LEDGER_ENTRIES = 500;
+
 export interface CargoPosition {
   quantity: number;
   averageCost: number;
