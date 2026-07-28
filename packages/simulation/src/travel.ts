@@ -117,5 +117,5 @@ export function advanceToNextEvent(input: WorldState): WorldState {
     message: `Arrived at ${voyage.to}.`,
   });
   assertWorldInvariants(state);
-  return state;
+  return expireContracts(state);
 }

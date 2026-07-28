@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { advanceToNextEvent, createWorld, depart, quoteVoyage } from './index';
+import {
+  acceptContract,
+  advanceToNextEvent,
+  createWorld,
+  depart,
+  quoteVoyage,
+} from './index';
 
 describe('voyages', () => {
   it('quotes time, cost, risk, and discovery before departure', () => {
@@ -37,5 +43,38 @@ describe('voyages', () => {
     expect(() => quoteVoyage(state, 'ember-cay')).toThrow(/direct route/i);
     state.player.money = 0;
     expect(() => depart(state, 'coral-reach')).toThrow(/voyage/i);
+  });
+
+  it('fails accepted contracts whose deadline passed during the voyage', () => {
+    let state = createWorld(11);
+    const contract = state.contracts.find(
+      (candidate) => candidate.sourcePortId === 'azurehaven',
+    );
+    if (!contract) throw new Error('Expected local contract');
+    state = acceptContract(state, contract.id);
+
+    const sailing = depart(state, 'coral-reach');
+    if (sailing.location.kind !== 'at-sea') {
+      throw new Error('Expected an active voyage');
+    }
+    // Force the deadline to fall inside the voyage window.
+    const expiring = sailing.contracts.find(
+      (candidate) => candidate.id === contract.id,
+    );
+    if (!expiring) throw new Error('Expected the accepted contract');
+    expiring.deadlineHour = sailing.location.voyage.departureHour + 1;
+
+    const arrived = advanceToNextEvent(sailing);
+
+    expect(
+      arrived.contracts.find((candidate) => candidate.id === contract.id)
+        ?.status,
+    ).toBe('failed');
+    expect(
+      arrived.journal.some(
+        (entry) =>
+          entry.level === 'interrupt' && entry.message.includes(contract.id),
+      ),
+    ).toBe(true);
   });
 });
