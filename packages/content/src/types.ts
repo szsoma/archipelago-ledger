@@ -20,7 +20,13 @@ export const PORT_IDS = [
 
 export type PortId = (typeof PORT_IDS)[number];
 
-export const SHIP_CLASS_IDS = ['cutter', 'sloop', 'brig'] as const;
+export const SHIP_CLASS_IDS = [
+  'cutter',
+  'schooner',
+  'caravel',
+  'brig',
+  'barque',
+] as const;
 
 export type ShipClassId = (typeof SHIP_CLASS_IDS)[number];
 export type MarketVector = Record<GoodId, number>;
@@ -39,6 +45,8 @@ export interface ShipClassDefinition {
   speedRating: number;
   purchasePrice: number;
   dailyUpkeep: number;
+  cannons: number;
+  image: string;
 }
 
 export interface PortDefinition {

@@ -118,7 +118,7 @@ describe('App shell', () => {
     const user = userEvent.setup();
     render(<App view={toGameView(createWorld(42))} actions={actions} />);
 
-    await user.keyboard('4');
+    await user.keyboard('5');
     expect(screen.getByRole('heading', { name: 'Fleet' })).toBeVisible();
 
     await user.keyboard('?');

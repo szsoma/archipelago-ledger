@@ -4,10 +4,11 @@ import { Modal } from './Modal';
 const SHORTCUTS = [
   { keys: '1', action: 'Open Map' },
   { keys: '2', action: 'Open Port' },
-  { keys: '3', action: 'Open Contracts' },
-  { keys: '4', action: 'Open Fleet' },
-  { keys: '5', action: 'Open Ledger' },
-  { keys: '6', action: 'Open Journal' },
+  { keys: '3', action: 'Open Shipyard' },
+  { keys: '4', action: 'Open Contracts' },
+  { keys: '5', action: 'Open Fleet' },
+  { keys: '6', action: 'Open Ledger' },
+  { keys: '7', action: 'Open Journal' },
   { keys: '?', action: 'Show this help' },
   { keys: 'Esc', action: 'Close modals' },
 ];

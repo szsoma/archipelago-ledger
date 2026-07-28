@@ -2,17 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { buyShip, createWorld, quoteShipPurchase } from './index';
 
 describe('shipyard', () => {
-  it('quotes a 50 percent trade-in for the current ship', () => {
+  it('quotes a 60 percent trade-in for the current ship', () => {
     const state = createWorld(7);
     state.player.money = 1_000;
 
-    expect(quoteShipPurchase(state, 'sloop')).toEqual({
+    expect(quoteShipPurchase(state, 'schooner')).toEqual({
       currentClassId: 'cutter',
-      targetClassId: 'sloop',
-      purchasePrice: 900,
+      targetClassId: 'schooner',
+      purchasePrice: 700,
       tradeInValue: 240,
-      total: 660,
-      capacityAfter: 35,
+      total: 460,
+      capacityAfter: 30,
     });
   });
 
@@ -21,10 +21,10 @@ describe('shipyard', () => {
     state.player.money = 1_000;
     state.player.cargo.grain = { quantity: 4, averageCost: 12 };
 
-    const next = buyShip(state, 'sloop');
+    const next = buyShip(state, 'schooner');
 
-    expect(next.player.ship.classId).toBe('sloop');
-    expect(next.player.money).toBe(340);
+    expect(next.player.ship.classId).toBe('schooner');
+    expect(next.player.money).toBe(540);
     expect(next.player.cargo.grain.quantity).toBe(4);
   });
 
@@ -32,7 +32,7 @@ describe('shipyard', () => {
     const state = createWorld(7);
     expect(() => buyShip(state, 'brig')).toThrow(/afford/i);
 
-    state.player.ship.classId = 'sloop';
+    state.player.ship.classId = 'brig';
     state.player.cargo.grain.quantity = 25;
     expect(() => buyShip(state, 'cutter')).toThrow(/cargo/i);
   });

@@ -23,6 +23,8 @@ const ShipSchema = z.object({
   speedRating: z.int().positive(),
   purchasePrice: z.int().positive(),
   dailyUpkeep: z.int().nonnegative(),
+  cannons: z.int().nonnegative(),
+  image: z.string().min(1),
 });
 
 const PortSchema = z.object({
@@ -45,7 +47,7 @@ const RouteSchema = z.object({
 
 export function validateContent(): void {
   z.array(GoodSchema).length(6).parse(GOODS);
-  z.array(ShipSchema).length(3).parse(SHIP_CLASSES);
+  z.array(ShipSchema).length(5).parse(SHIP_CLASSES);
   z.array(PortSchema).length(6).parse(PORTS);
   z.array(RouteSchema).length(8).parse(ROUTES);
 

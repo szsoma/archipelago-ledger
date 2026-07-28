@@ -7,6 +7,7 @@ import { JournalScreen } from '../screens/JournalScreen';
 import { LedgerScreen } from '../screens/LedgerScreen';
 import { MapScreen } from '../screens/MapScreen';
 import { PortScreen } from '../screens/PortScreen';
+import { ShipyardScreen } from '../screens/ShipyardScreen';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { KeyboardShortcutsModal } from '../components/KeyboardShortcutsModal';
 import { Footer } from './Footer';
@@ -16,10 +17,11 @@ import { StatusBar } from './StatusBar';
 const SCREEN_SHORTCUTS: Record<string, ScreenId> = {
   '1': 'map',
   '2': 'port',
-  '3': 'contracts',
-  '4': 'fleet',
-  '5': 'ledger',
-  '6': 'journal',
+  '3': 'shipyard',
+  '4': 'contracts',
+  '5': 'fleet',
+  '6': 'ledger',
+  '7': 'journal',
 };
 
 export function App({
@@ -52,6 +54,7 @@ export function App({
   const content = {
     map: <MapScreen view={view} actions={actions} />,
     port: <PortScreen view={view} actions={actions} />,
+    shipyard: <ShipyardScreen view={view} actions={actions} />,
     contracts: <ContractsScreen view={view} actions={actions} />,
     fleet: <FleetScreen view={view} />,
     ledger: <LedgerScreen view={view} />,
