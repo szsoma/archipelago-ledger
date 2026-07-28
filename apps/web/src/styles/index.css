@@ -244,7 +244,6 @@ dialog::backdrop {
 /* Paper-like parchment texture. Disabled in high-contrast mode for readability. */
 @media (prefers-contrast: no-preference) {
   .parchment-texture {
-    filter: url(#wavy2);
     box-shadow:
       2px 3px 20px black,
       0 0 60px #8a4d0f inset;
