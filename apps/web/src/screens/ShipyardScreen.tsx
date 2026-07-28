@@ -1,4 +1,8 @@
-import { SHIP_CLASSES, SHIP_CLASSES_BY_ID } from '@archipelago/content';
+import {
+  SHIP_CLASSES,
+  SHIP_CLASSES_BY_ID,
+  type ShipClassDefinition,
+} from '@archipelago/content';
 import type { GameView } from '@archipelago/simulation';
 import { useId, useState } from 'react';
 import type { GameActions } from '../game/game-context';
@@ -8,6 +12,39 @@ import { Modal } from '../components/Modal';
 interface PendingShip {
   classId: 'cutter' | 'schooner' | 'caravel' | 'brig' | 'barque';
   total: number;
+}
+
+function ShipCard({
+  shipClass,
+  children,
+}: {
+  shipClass: ShipClassDefinition;
+  children?: React.ReactNode;
+}) {
+  return (
+    <li className="parchment-texture border-b-wood-900 border-r-wood-900 border-2 border-wood-300 bg-gradient-to-b from-wood-700 to-wood-900 p-3 text-foam shadow-[inset_0_0_0_1px_rgb(247_227_161_/_0.15)] rounded-frame">
+      <div className="relative mb-2">
+        <img
+          src={shipClass.image}
+          alt=""
+          className="aspect-video w-full object-cover render-pixelated"
+          loading="lazy"
+        />
+        {children ? (
+          <span className="absolute top-2 left-2 rounded-frame bg-gold-light px-2 py-1 text-xs font-bold text-wood-900 shadow-[0_2px_0_rgb(0_0_0_/_0.4)]">
+            {children}
+          </span>
+        ) : null}
+      </div>
+      <h4>{shipClass.name}</h4>
+      <ul className="list-disc pl-5">
+        <li>Cargo capacity: {shipClass.cargoCapacity}</li>
+        <li>Speed rating: {shipClass.speedRating}</li>
+        <li>Daily upkeep: {shipClass.dailyUpkeep} Réal</li>
+        <li>Cannons: {shipClass.cannons}</li>
+      </ul>
+    </li>
+  );
 }
 
 export function ShipyardScreen({
@@ -38,57 +75,25 @@ export function ShipyardScreen({
     (total, position) => total + position.quantity,
     0,
   );
+  const tradeInValue = Math.floor(currentShip.purchasePrice * 0.5);
 
   return (
     <section aria-labelledby="shipyard-heading">
       <h2 id="shipyard-heading">Shipyard</h2>
       {actionError ? <p role="alert">{actionError}</p> : null}
 
-      <div className="mb-4 border-b-wood-900 border-r-wood-900 border-2 border-wood-300 bg-gradient-to-b from-wood-700 to-wood-900 p-3 text-foam shadow-[inset_0_0_0_1px_rgb(247_227_161_/_0.15)] rounded-frame">
-        <h3>Current vessel</h3>
-        <img
-          src={currentShip.image}
-          alt=""
-          className="mb-2 aspect-video w-full object-cover render-pixelated"
-          loading="lazy"
-        />
-        <p>
-          <strong>{view.player.ship.name}</strong> ({currentShip.name})
-        </p>
-        <ul className="list-disc pl-5">
-          <li>Cargo capacity: {currentShip.cargoCapacity}</li>
-          <li>Speed rating: {currentShip.speedRating}</li>
-          <li>Daily upkeep: {currentShip.dailyUpkeep} Réal</li>
-          <li>Cannons: {currentShip.cannons}</li>
-        </ul>
-      </div>
-
-      <h3>Available ships</h3>
       <ul className="grid list-none gap-3 p-0 md:grid-cols-2 lg:grid-cols-3">
+        <ShipCard shipClass={currentShip}>
+          Current ship · trade-in {tradeInValue} Réal
+        </ShipCard>
+
         {SHIP_CLASSES.filter(
           (shipClass) => shipClass.id !== currentShip.id,
         ).map((shipClass) => {
-          const tradeIn = Math.floor(currentShip.purchasePrice * 0.6);
-          const total = Math.max(0, shipClass.purchasePrice - tradeIn);
+          const total = Math.max(0, shipClass.purchasePrice - tradeInValue);
           const fitsCargo = cargoUsed <= shipClass.cargoCapacity;
           return (
-            <li
-              key={shipClass.id}
-              className="parchment-texture border-b-wood-900 border-r-wood-900 border-2 border-wood-300 bg-gradient-to-b from-wood-700 to-wood-900 p-3 text-foam shadow-[inset_0_0_0_1px_rgb(247_227_161_/_0.15)] rounded-frame"
-            >
-              <img
-                src={shipClass.image}
-                alt=""
-                className="mb-2 aspect-video w-full object-cover render-pixelated"
-                loading="lazy"
-              />
-              <h4>{shipClass.name}</h4>
-              <ul className="list-disc pl-5">
-                <li>Cargo capacity: {shipClass.cargoCapacity}</li>
-                <li>Speed rating: {shipClass.speedRating}</li>
-                <li>Daily upkeep: {shipClass.dailyUpkeep} Réal</li>
-                <li>Cannons: {shipClass.cannons}</li>
-              </ul>
+            <ShipCard key={shipClass.id} shipClass={shipClass}>
               <button
                 type="button"
                 className="ledger-btn mt-2"
@@ -102,7 +107,7 @@ export function ShipyardScreen({
               >
                 <span className="ledger-btn-text">Buy for {total} Réal</span>
               </button>
-            </li>
+            </ShipCard>
           );
         })}
       </ul>
@@ -129,7 +134,8 @@ export function ShipyardScreen({
                   <li>Daily upkeep: {shipClass.dailyUpkeep} Réal</li>
                   <li>Cannons: {shipClass.cannons}</li>
                 </ul>
-                <p>Total after trade-in: {pendingShip.total} Réal</p>
+                <p>Current ship trade-in: {tradeInValue} Réal</p>
+                <p>Total to pay: {pendingShip.total} Réal</p>
               </>
             );
           })()}

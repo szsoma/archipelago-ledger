@@ -16,13 +16,12 @@ const actions = {
 };
 
 describe('ShipyardScreen', () => {
-  it('lists available ships other than the current one', () => {
+  it('lists all ships with the current one marked', () => {
     const view = toGameView(createWorld(42));
     render(<ShipyardScreen view={view} actions={actions} />);
 
-    expect(
-      screen.getByRole('heading', { name: 'Available ships' }),
-    ).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Cutter' })).toBeVisible();
+    expect(screen.getByText(/Current ship/)).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Schooner' })).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Barque' })).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Brig' })).toBeVisible();
@@ -36,7 +35,7 @@ describe('ShipyardScreen', () => {
 
     render(<ShipyardScreen view={view} actions={{ ...actions, command }} />);
 
-    await user.click(screen.getByRole('button', { name: /Buy for 460 Réal/ }));
+    await user.click(screen.getByRole('button', { name: /Buy for 500 Réal/ }));
     expect(screen.getByRole('dialog')).toHaveTextContent(
       /Confirm ship purchase/,
     );
