@@ -6,6 +6,7 @@ import type {
 } from '@archipelago/simulation';
 import { useEffect, useRef, useState } from 'react';
 import type { GameActions } from '../game/game-context';
+import { formatHour } from '../lib/format-hour';
 import type { MapScene } from '../map/create-map-scene';
 
 export function MapScreen({
@@ -91,7 +92,8 @@ export function MapScreen({
         <h2 id="map-heading">Regional map</h2>
         <p>
           Sailing from {PORTS_BY_ID[voyage.from].name} to{' '}
-          {PORTS_BY_ID[voyage.to].name}; arrival at hour {voyage.arrivalHour}.
+          {PORTS_BY_ID[voyage.to].name}; arrival{' '}
+          {formatHour(voyage.arrivalHour)}.
         </p>
         <button
           type="button"
