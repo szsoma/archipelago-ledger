@@ -141,11 +141,11 @@ export function TradeSheet({
             aria-live="polite"
             className="parchment-texture border-b-wood-900 border-r-wood-900 border-2 border-wood-300 p-3 text-foam shadow-[inset_0_0_0_1px_rgb(247_227_161_/_0.15)] rounded-frame bg-gradient-to-b from-wood-700 to-wood-900"
           >
-            <p>Total: {quote.total} crowns</p>
+            <p>Total: {quote.total} Réal</p>
             <p>
               Money after trade:{' '}
               {side === 'buy' ? money - quote.total : money + quote.total}{' '}
-              crowns
+              Réal
             </p>
             <p>
               First unit {quote.firstUnitPrice}; last unit {quote.lastUnitPrice}

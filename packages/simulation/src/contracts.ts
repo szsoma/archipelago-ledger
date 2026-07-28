@@ -174,7 +174,7 @@ export function completeContract(
     id: `journal-${state.revision + 1}-${state.journal.length}`,
     hour: state.nowHour,
     level: 'banner',
-    message: `Completed ${contract.id} for ${contract.reward} crowns.`,
+    message: `Completed ${contract.id} for ${contract.reward} Réal.`,
   });
   assertWorldInvariants(state);
   return state;

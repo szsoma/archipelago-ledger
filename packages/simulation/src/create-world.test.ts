@@ -8,7 +8,7 @@ describe('createWorld', () => {
     expect(createWorld(42)).not.toEqual(createWorld(43));
   });
 
-  it('starts docked at Azurehaven with a cutter and 500 crowns', () => {
+  it('starts docked at Tortuga with a cutter and 500 Réal', () => {
     const state = createWorld(42);
 
     expect(state.player.money).toBe(500);

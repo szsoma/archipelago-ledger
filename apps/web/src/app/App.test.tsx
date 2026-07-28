@@ -104,7 +104,7 @@ describe('App shell', () => {
 
     await user.click(screen.getByRole('button', { name: 'Prices' }));
     const currentRowHeader = screen.getByRole('rowheader', {
-      name: /Azurehaven/,
+      name: /Tortuga/,
     });
     expect(currentRowHeader).toHaveTextContent('current port');
     const row = currentRowHeader.closest('tr');

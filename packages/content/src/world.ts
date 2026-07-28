@@ -24,7 +24,7 @@ const vector = (
 export const PORTS = [
   {
     id: 'azurehaven',
-    name: 'Azurehaven',
+    name: 'Tortuga',
     x: 0.13,
     y: 0.62,
     initialStock: vector(120, 58, 78, 32, 48, 28),
@@ -33,7 +33,7 @@ export const PORTS = [
   },
   {
     id: 'bellwater',
-    name: 'Bellwater',
+    name: 'Nassau',
     x: 0.31,
     y: 0.25,
     initialStock: vector(48, 92, 42, 82, 30, 45),
@@ -42,7 +42,7 @@ export const PORTS = [
   },
   {
     id: 'coral-reach',
-    name: 'Coral Reach',
+    name: 'Port Royal',
     x: 0.43,
     y: 0.73,
     initialStock: vector(62, 46, 110, 28, 86, 18),
@@ -51,7 +51,7 @@ export const PORTS = [
   },
   {
     id: 'driftwood',
-    name: 'Driftwood',
+    name: 'Havana',
     x: 0.64,
     y: 0.4,
     initialStock: vector(36, 42, 52, 92, 62, 66),
@@ -60,7 +60,7 @@ export const PORTS = [
   },
   {
     id: 'ember-cay',
-    name: 'Ember Cay',
+    name: 'Kingston',
     x: 0.84,
     y: 0.68,
     initialStock: vector(72, 34, 28, 52, 96, 22),
@@ -69,7 +69,7 @@ export const PORTS = [
   },
   {
     id: 'windward',
-    name: 'Windward',
+    name: 'Belize',
     x: 0.58,
     y: 0.12,
     initialStock: vector(40, 76, 34, 38, 28, 88),

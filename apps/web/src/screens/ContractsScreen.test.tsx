@@ -80,7 +80,7 @@ describe('ContractsScreen', () => {
 
     render(<ContractsScreen view={view} actions={actions} />);
     expect(
-      screen.getByText((text) => text.includes('Deliver 5 Grain to Driftwood')),
+      screen.getByText((text) => text.includes('Deliver 5 Grain to Havana')),
     ).toBeVisible();
     expect(screen.getByText(/Aboard: 3\/5/)).toBeVisible();
     expect(screen.getByText(/2d left/)).toBeVisible();

@@ -43,7 +43,7 @@ describe('TradeSheet', () => {
     await user.clear(screen.getByRole('spinbutton', { name: 'Quantity' }));
     await user.type(screen.getByRole('spinbutton', { name: 'Quantity' }), '2');
 
-    expect(await screen.findByText('Total: 21 crowns')).toBeVisible();
+    expect(await screen.findByText('Total: 21 Réal')).toBeVisible();
     expect(screen.getByText('First unit 10; last unit 11')).toBeVisible();
     expect(
       screen.getByText('Price changes 10% across this order'),
@@ -99,7 +99,7 @@ describe('TradeSheet', () => {
     await waitFor(() => expect(maxButton).toBeEnabled());
     await user.click(maxButton);
     expect(screen.getByRole('spinbutton', { name: 'Quantity' })).toHaveValue(2);
-    expect(await screen.findByText('Total: 22 crowns')).toBeVisible();
-    expect(screen.getByText('Money after trade: 3 crowns')).toBeVisible();
+    expect(await screen.findByText('Total: 22 Réal')).toBeVisible();
+    expect(screen.getByText('Money after trade: 3 Réal')).toBeVisible();
   });
 });

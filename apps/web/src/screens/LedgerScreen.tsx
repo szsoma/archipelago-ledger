@@ -6,7 +6,7 @@ export function LedgerScreen({ view }: { view: GameView }) {
   return (
     <section aria-labelledby="ledger-heading">
       <h2 id="ledger-heading">Ledger</h2>
-      <p>Cash: {view.player.money} crowns</p>
+      <p>Cash: {view.player.money} Réal</p>
       {view.ledger.length === 0 ? (
         <p>No transactions yet. Buy low in one port and sell high in another.</p>
       ) : (

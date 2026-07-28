@@ -90,7 +90,7 @@ export function depart(input: WorldState, destination: PortId): WorldState {
     id: `journal-${state.revision + 1}-${state.journal.length}`,
     hour: state.nowHour,
     level: 'log',
-    message: `Departed ${quote.from} for ${quote.to}; ${quote.hours} hours and ${quote.cost} crowns expected.`,
+    message: `Departed ${quote.from} for ${quote.to}; ${quote.hours} hours and ${quote.cost} Réal expected.`,
   });
   assertWorldInvariants(state);
   return expireContracts(state);

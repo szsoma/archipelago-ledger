@@ -160,7 +160,7 @@ export function applyTrade(input: WorldState, intent: TradeIntent): WorldState {
     id: `journal-${state.revision + 1}-${state.journal.length}`,
     hour: state.nowHour,
     level: 'log',
-    message: `${intent.side === 'buy' ? 'Bought' : 'Sold'} ${intent.quantity} ${intent.goodId} for ${quote.total} crowns.`,
+    message: `${intent.side === 'buy' ? 'Bought' : 'Sold'} ${intent.quantity} ${intent.goodId} for ${quote.total} Réal.`,
   });
   assertWorldInvariants(state);
   return state;

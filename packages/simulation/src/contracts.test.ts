@@ -30,7 +30,7 @@ describe('delivery contracts', () => {
         candidate.destinationPortId === 'coral-reach',
     );
     expect(contract).toBeDefined();
-    if (!contract) throw new Error('Expected Azurehaven contract');
+    if (!contract) throw new Error('Expected Tortuga contract');
 
     state = acceptContract(state, contract.id);
     quoteTrade(state, {

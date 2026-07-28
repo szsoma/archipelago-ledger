@@ -66,7 +66,7 @@ export function ContractsScreen({
                   {formatHoursRemaining(contract.deadlineHour - view.nowHour)}
                   ).
                 </p>
-                <p>Reward: {contract.reward} crowns</p>
+                <p>Reward: {contract.reward} Réal</p>
                 <button
                   type="button"
                   className="ledger-btn"
@@ -105,7 +105,7 @@ export function ContractsScreen({
                     ).
                   </p>
                   <p>
-                    Reward: {contract.reward} crowns · Aboard: {aboard}/
+                    Reward: {contract.reward} Réal · Aboard: {aboard}/
                     {contract.quantity}
                   </p>
                   {atDestination ? (

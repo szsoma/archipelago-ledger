@@ -144,7 +144,7 @@ export function MapScreen({
         {quote ? (
           <div className="mt-4 border-l-[0.375rem] border-coral bg-parchment p-3 font-semibold text-ink shadow-[0_4px_0_rgb(0_0_0_/_0.35)]">
             <p>
-              {formatVoyageDuration(quote.hours)} · {quote.cost} crowns ·{' '}
+              {formatVoyageDuration(quote.hours)} · {quote.cost} Réal ·{' '}
               {quote.risk} risk
             </p>
             {quote.discoversPort ? (

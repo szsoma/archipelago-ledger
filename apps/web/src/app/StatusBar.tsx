@@ -118,7 +118,7 @@ export function StatusBar({ view }: { view: GameView }) {
               height={18}
               loading="lazy"
             />
-            {view.player.money} crowns
+            {view.player.money} Réal
           </strong>
         </div>
       </header>

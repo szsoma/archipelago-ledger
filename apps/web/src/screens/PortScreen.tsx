@@ -230,9 +230,9 @@ export function PortScreen({
                 <ul className="list-disc pl-5">
                   <li>Cargo capacity: {shipClass.cargoCapacity}</li>
                   <li>Speed rating: {shipClass.speedRating}</li>
-                  <li>Daily upkeep: {shipClass.dailyUpkeep} crowns</li>
+                  <li>Daily upkeep: {shipClass.dailyUpkeep} Réal</li>
                 </ul>
-                <p>Total after trade-in: {pendingShip.total} crowns</p>
+                <p>Total after trade-in: {pendingShip.total} Réal</p>
               </>
             );
           })()}

@@ -40,10 +40,10 @@ describe('MapScreen', () => {
     );
 
     await user.click(
-      screen.getByRole('button', { name: 'Plot route to Coral Reach' }),
+      screen.getByRole('button', { name: 'Plot route to Port Royal' }),
     );
     expect(
-      await screen.findByText('under a day · 3 crowns · low risk'),
+      await screen.findByText('under a day · 3 Réal · low risk'),
     ).toBeVisible();
     expect(screen.getByText('This voyage discovers a new port.')).toBeVisible();
 
@@ -90,12 +90,12 @@ describe('MapScreen', () => {
     );
 
     await user.click(
-      screen.getByRole('button', { name: 'Plot route to Bellwater' }),
+      screen.getByRole('button', { name: 'Plot route to Nassau' }),
     );
     expect(await screen.findByText(/under a day/)).toBeVisible();
 
     await user.click(
-      screen.getByRole('button', { name: 'Plot route to Coral Reach' }),
+      screen.getByRole('button', { name: 'Plot route to Port Royal' }),
     );
     expect(screen.queryByText(/under a day/)).not.toBeInTheDocument();
     expect(
