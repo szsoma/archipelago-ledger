@@ -7,6 +7,7 @@ import { JournalScreen } from '../screens/JournalScreen';
 import { LedgerScreen } from '../screens/LedgerScreen';
 import { MapScreen } from '../screens/MapScreen';
 import { PortScreen } from '../screens/PortScreen';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import { Navigation, type ScreenId } from './Navigation';
 import { StatusBar } from './StatusBar';
 
@@ -28,11 +29,13 @@ export function App({
   } satisfies Record<ScreenId, ReactNode>;
 
   return (
-    <div className="app-shell">
+    <div className="grid min-h-dvh grid-rows-[auto_1fr_auto] pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:grid-cols-[11rem_1fr] lg:grid-rows-[auto_1fr] lg:pb-0">
       <StatusBar view={view} />
-      <main className="screen">{content[screen]}</main>
+      <main className="mx-auto w-full max-w-6xl overflow-auto p-4">
+        <ErrorBoundary>{content[screen]}</ErrorBoundary>
+      </main>
       <Navigation active={screen} onChange={setScreen} />
-      <span className="visually-hidden" data-actions-ready={Boolean(actions)}>
+      <span className="sr-only" data-actions-ready={Boolean(actions)}>
         Game actions ready
       </span>
     </div>
