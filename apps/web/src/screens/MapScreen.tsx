@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { GameActions } from '../game/game-context';
 import { useGameCommand } from '../game/use-game-command';
 import { formatHour } from '../lib/format-hour';
+import { formatArrivalETA, formatVoyageDuration } from '../lib/format-time';
 import type { MapScene } from '../map/create-map-scene';
 
 export function MapScreen({
@@ -143,7 +144,8 @@ export function MapScreen({
         {quote ? (
           <div className="mt-4 border-l-[0.375rem] border-coral bg-parchment p-3 font-semibold text-ink shadow-[0_4px_0_rgb(0_0_0_/_0.35)]">
             <p>
-              {quote.hours} hours · {quote.cost} crowns · {quote.risk} risk
+              {formatVoyageDuration(quote.hours)} · {quote.cost} crowns ·{' '}
+              {quote.risk} risk
             </p>
             {quote.discoversPort ? (
               <p>This voyage discovers a new port.</p>

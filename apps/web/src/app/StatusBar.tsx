@@ -3,6 +3,7 @@ import type { GoodId } from '@archipelago/content';
 import type { GameView } from '@archipelago/simulation';
 import { useMemo, useState } from 'react';
 import { formatHour } from '../lib/format-hour';
+import { formatArrivalETA } from '../lib/format-time';
 import { PricesModal } from './PricesModal';
 
 const GOOD_ICONS: Record<GoodId, string> = {
@@ -20,7 +21,8 @@ function LocationLabel({ view }: { view: GameView }) {
     return (
       <p>
         To {PORTS_BY_ID[voyage.to].name} · arrives{' '}
-        {formatHour(voyage.arrivalHour)}
+        {formatArrivalETA(voyage.arrivalHour, view.nowHour)} (
+        {formatHour(voyage.arrivalHour)})
       </p>
     );
   }

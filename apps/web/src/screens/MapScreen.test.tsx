@@ -43,7 +43,7 @@ describe('MapScreen', () => {
       screen.getByRole('button', { name: 'Plot route to Coral Reach' }),
     );
     expect(
-      await screen.findByText('12 hours · 3 crowns · low risk'),
+      await screen.findByText('under a day · 3 crowns · low risk'),
     ).toBeVisible();
     expect(screen.getByText('This voyage discovers a new port.')).toBeVisible();
 
@@ -92,12 +92,12 @@ describe('MapScreen', () => {
     await user.click(
       screen.getByRole('button', { name: 'Plot route to Bellwater' }),
     );
-    expect(await screen.findByText(/18 hours/)).toBeVisible();
+    expect(await screen.findByText(/under a day/)).toBeVisible();
 
     await user.click(
       screen.getByRole('button', { name: 'Plot route to Coral Reach' }),
     );
-    expect(screen.queryByText(/18 hours/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/under a day/)).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Depart' }),
     ).not.toBeInTheDocument();
@@ -111,6 +111,6 @@ describe('MapScreen', () => {
       risk: 'low',
       discoversPort: true,
     });
-    expect(await screen.findByText(/12 hours/)).toBeVisible();
+    expect(await screen.findByText(/under a day/)).toBeVisible();
   });
 });
