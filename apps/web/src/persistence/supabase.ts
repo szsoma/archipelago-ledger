@@ -27,16 +27,19 @@ export async function fetchRemoteSave(
   slot = 'autosave',
 ): Promise<RemoteSaveRecord | null> {
   if (!supabase) return null;
-  const { data, error } = await supabase
+  const response = (await supabase
     .from('save_states')
     .select('*')
     .eq('slot', slot)
     .order('created_at', { ascending: false })
     .limit(1)
-    .single();
-  if (error?.code === 'PGRST116') return null;
-  if (error) throw error;
-  return data as RemoteSaveRecord;
+    .single()) as {
+    data: RemoteSaveRecord | null;
+    error: { code?: string; message: string } | null;
+  };
+  if (response.error?.code === 'PGRST116') return null;
+  if (response.error) throw new Error(response.error.message);
+  return response.data;
 }
 
 export async function upsertRemoteSave(

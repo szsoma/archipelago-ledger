@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import '../test/setup';
+import type { TradeQuote } from '@archipelago/simulation';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -19,7 +20,7 @@ describe('TradeSheet', () => {
       capacityAfter: 2,
       averageCostAfter: 11,
       warning: 'Price changes 10% across this order',
-    });
+    } satisfies TradeQuote);
     const command = vi.fn().mockResolvedValue(undefined);
 
     render(
@@ -50,31 +51,34 @@ describe('TradeSheet', () => {
     ).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Confirm purchase' }));
+    const expectedIntent = { goodId: 'grain', side: 'buy', quantity: 2 } as const;
     expect(command).toHaveBeenCalledWith({
       type: 'TRADE',
-      intent: { goodId: 'grain', side: 'buy', quantity: 2 },
+      intent: expectedIntent,
     });
   });
 
   it('offers a Max button capped by affordability and previews money after trade', async () => {
     const user = userEvent.setup();
     const quoteTrade = vi.fn().mockImplementation((intent) => {
-      const total = intent.quantity * 11;
+      const typedIntent = intent as { goodId: 'grain'; side: 'buy'; quantity: number };
+      const { quantity } = typedIntent;
+      const total = quantity * 11;
       if (total > 25) {
         return Promise.reject(new Error('INSUFFICIENT_MONEY: not enough'));
       }
       return Promise.resolve({
-        intent,
+        intent: typedIntent,
         portId: 'azurehaven',
-        unitPrices: Array.from({ length: intent.quantity }, () => 11),
+        unitPrices: Array.from({ length: quantity }, () => 11),
         firstUnitPrice: 11,
         lastUnitPrice: 11,
         total,
         slippagePercent: 0,
-        capacityAfter: intent.quantity,
+        capacityAfter: quantity,
         averageCostAfter: 11,
         warning: null,
-      });
+      } satisfies TradeQuote);
     });
 
     render(
