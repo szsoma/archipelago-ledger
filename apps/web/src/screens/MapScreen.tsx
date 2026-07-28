@@ -1,11 +1,8 @@
 import { PORTS_BY_ID, ROUTES, type PortId } from '@archipelago/content';
-import type {
-  GameCommand,
-  GameView,
-  VoyageQuote,
-} from '@archipelago/simulation';
+import type { GameView, VoyageQuote } from '@archipelago/simulation';
 import { useEffect, useRef, useState } from 'react';
 import type { GameActions } from '../game/game-context';
+import { useGameCommand } from '../game/use-game-command';
 import { formatHour } from '../lib/format-hour';
 import type { MapScene } from '../map/create-map-scene';
 
@@ -20,15 +17,7 @@ export function MapScreen({
   const [selected, setSelected] = useState<PortId | null>(null);
   const [quote, setQuote] = useState<VoyageQuote | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  async function runCommand(command: GameCommand): Promise<void> {
-    setError(null);
-    try {
-      await actions.command(command);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Voyage failed');
-    }
-  }
+  const { actionError, runCommand } = useGameCommand(actions, 'Voyage failed');
 
   useEffect(() => {
     const host = hostRef.current;
@@ -150,6 +139,7 @@ export function MapScreen({
           ))}
         </ul>
         {error ? <p role="alert">{error}</p> : null}
+        {actionError ? <p role="alert">{actionError}</p> : null}
         {quote ? (
           <div className="mt-4 border-l-[0.375rem] border-coral bg-parchment p-3 font-semibold text-ink shadow-[0_4px_0_rgb(0_0_0_/_0.35)]">
             <p>
