@@ -32,6 +32,7 @@ describe('ContractsScreen', () => {
   it('shows offered contracts and lets the player accept one', async () => {
     const user = userEvent.setup();
     const view = dockedView(42);
+    if (view.location.kind !== 'docked') throw new Error('test expects docked');
     const portId = view.location.portId;
     view.contracts = [
       {

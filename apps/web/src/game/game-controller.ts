@@ -7,16 +7,21 @@ import type {
   VoyageQuote,
 } from '@archipelago/simulation';
 import { exportLatestBackup, importBackup } from '../persistence/backup';
+import type { HybridSaveRepository } from '../persistence/cloud-save-repository';
+import { createHybridSaveRepository } from '../persistence/cloud-save-repository';
 import type { SaveRepository } from '../persistence/save-repository';
 import type { SimulationClient } from './simulation-client';
 
 export class GameController {
   private initialization: Promise<void> | null = null;
+  private readonly saves: HybridSaveRepository;
 
   constructor(
     private readonly client: SimulationClient,
-    private readonly saves: SaveRepository,
-  ) {}
+    localSaves: SaveRepository,
+  ) {
+    this.saves = createHybridSaveRepository(localSaves);
+  }
 
   getView = (): GameView | null => this.client.getView();
   subscribe = (listener: () => void): (() => void) =>
@@ -40,14 +45,17 @@ export class GameController {
     const snapshot = await this.client.snapshot();
     await this.saves.saveAutosave(snapshot);
     await this.saves.saveSuspend(snapshot);
+    await this.syncCloudSafe();
   }
 
   async startNewGame(seed = 1): Promise<void> {
     await this.saves.clearAll();
+    await this.saves.clearCloud();
     await this.client.initialize(seed, null);
     const snapshot = await this.client.snapshot();
     await this.saves.saveAutosave(snapshot);
     await this.saves.saveSuspend(snapshot);
+    await this.syncCloudSafe();
   }
 
   quoteTrade(intent: TradeIntent): Promise<TradeQuote> {
@@ -65,6 +73,19 @@ export class GameController {
   async importBackup(blob: Blob): Promise<void> {
     const snapshot = await importBackup(blob, this.saves);
     await this.client.initialize(snapshot.seed, snapshot);
+    await this.syncCloudSafe();
+  }
+
+  async syncToCloud(): Promise<void> {
+    await this.saves.syncToCloud();
+  }
+
+  private async syncCloudSafe(): Promise<void> {
+    try {
+      await this.saves.syncToCloud();
+    } catch {
+      /* Offline or unauthenticated users fall back to local saves. */
+    }
   }
 
   destroy(): void {

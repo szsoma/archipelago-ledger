@@ -12,7 +12,11 @@ export async function sha256(value: unknown): Promise<string> {
 }
 
 export class SaveRepository {
-  constructor(private readonly database: GameDatabase) {}
+  readonly database: GameDatabase;
+
+  constructor(database: GameDatabase) {
+    this.database = database;
+  }
 
   async saveAutosave(snapshot: WorldState): Promise<void> {
     const record: SaveRecord = {
