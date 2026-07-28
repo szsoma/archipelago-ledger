@@ -62,8 +62,8 @@ export function MapScreen({
   }, [view.discoveredPortIds]);
 
   useEffect(() => {
+    setQuote(null);
     if (!selected || view.location.kind !== 'docked') {
-      setQuote(null);
       return;
     }
     let active = true;
@@ -95,9 +95,10 @@ export function MapScreen({
         </p>
         <button
           type="button"
+          className="ledger-btn"
           onClick={() => void runCommand({ type: 'ADVANCE_TO_EVENT' })}
         >
-          Advance to arrival
+          <span className="ledger-btn-text">Advance to arrival</span>
         </button>
       </section>
     );
@@ -113,25 +114,42 @@ export function MapScreen({
   return (
     <section aria-labelledby="map-heading">
       <h2 id="map-heading">Regional map</h2>
-      <div ref={hostRef} className="map-canvas" />
-      <div className="map-controls">
+      <div
+        ref={hostRef}
+        className="map-canvas relative min-h-72 w-full overflow-hidden border-(--spacing-frame-border) border-brass bg-sea-950 shadow-[inset_0_0_0_2px_var(--color-wood-900),0_4px_0_rgb(0_0_0_/_0.35)] [clip-path:polygon(0_0.375rem,0.375rem_0.375rem,0.375rem_0,calc(100%-0.375rem)_0,calc(100%-0.375rem)_0.375rem,100%_0.375rem,100%_calc(100%-0.375rem),calc(100%-0.375rem)_calc(100%-0.375rem),calc(100%-0.375rem)_100%,0.375rem_100%,0.375rem_calc(100%-0.375rem),0_calc(100%-0.375rem))]"
+        style={{
+          aspectRatio: '8 / 5',
+          backgroundImage:
+            "linear-gradient(rgb(11 37 71 / 0.28), rgb(11 37 71 / 0.28)), url('/art/caribbean.gif')",
+          backgroundPosition: 'center',
+          backgroundSize: 'cover',
+          imageRendering: 'pixelated',
+        }}
+      />
+      <div className="mt-4">
         <h3>Direct routes from {PORTS_BY_ID[currentPortId].name}</h3>
-        <ul className="cards">
+        <ul className="grid list-none gap-3 p-0">
           {destinations.map((portId) => (
-            <li key={portId}>
+            <li
+              key={portId}
+              className="border-b-wood-900 border-r-wood-900 border-2 border-wood-300 bg-gradient-to-b from-wood-700 to-wood-900 p-3 text-foam shadow-[inset_0_0_0_1px_rgb(247_227_161_/_0.15)] rounded-frame"
+            >
               <button
                 type="button"
+                className="ledger-btn"
                 onClick={() => setSelected(portId)}
                 aria-pressed={selected === portId}
               >
-                Plot route to {PORTS_BY_ID[portId].name}
+                <span className="ledger-btn-text">
+                  Plot route to {PORTS_BY_ID[portId].name}
+                </span>
               </button>
             </li>
           ))}
         </ul>
         {error ? <p role="alert">{error}</p> : null}
         {quote ? (
-          <div className="route-preview">
+          <div className="mt-4 border-l-[0.375rem] border-coral bg-parchment p-3 font-semibold text-ink shadow-[0_4px_0_rgb(0_0_0_/_0.35)]">
             <p>
               {quote.hours} hours · {quote.cost} crowns · {quote.risk} risk
             </p>
@@ -140,6 +158,7 @@ export function MapScreen({
             ) : null}
             <button
               type="button"
+              className="ledger-btn"
               onClick={() =>
                 void runCommand({
                   type: 'DEPART',
@@ -147,7 +166,7 @@ export function MapScreen({
                 })
               }
             >
-              Depart
+              <span className="ledger-btn-text">Depart</span>
             </button>
           </div>
         ) : null}
