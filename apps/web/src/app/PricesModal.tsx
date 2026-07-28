@@ -1,6 +1,7 @@
-import { GOODS, PORTS_BY_ID, type PortId } from '@archipelago/content';
+import { GOODS, PORTS_BY_ID } from '@archipelago/content';
 import { priceAtStock, type GameView } from '@archipelago/simulation';
-import { useEffect, useId, useRef } from 'react';
+import { useId } from 'react';
+import { Modal } from '../components/Modal';
 
 export function PricesModal({
   view,
@@ -10,103 +11,108 @@ export function PricesModal({
   onClose: () => void;
 }) {
   const headingId = useId();
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-
-  const portIds = view.discoveredPortIds.slice().sort((a, b) =>
-    PORTS_BY_ID[a].name.localeCompare(PORTS_BY_ID[b].name),
-  );
-
-  useEffect(() => {
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    headingRef.current?.focus();
-
-    function handleKeyDown(event: KeyboardEvent): void {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
-        return;
-      }
-
-      if (event.key !== 'Tab') return;
-      const modal = headingRef.current?.closest('.prices-modal');
-      if (!(modal instanceof HTMLElement)) return;
-      const focusable = Array.from(
-        modal.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-        ),
-      );
-      if (focusable.length === 0) return;
-      const first = focusable[0]!;
-      const last = focusable[focusable.length - 1]!;
-      const current = document.activeElement;
-
-      if (event.shiftKey && current === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && current === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      previouslyFocused?.focus();
-    };
-  }, [onClose]);
+  const currentPortId =
+    view.location.kind === 'docked' ? view.location.portId : null;
+  const portIds = view.discoveredPortIds
+    .slice()
+    .sort((a, b) => PORTS_BY_ID[a].name.localeCompare(PORTS_BY_ID[b].name));
 
   return (
-    <div className="prices-modal" role="dialog" aria-modal="true" aria-labelledby={headingId}>
-      <div className="prices-modal-panel">
-        <div className="prices-modal-header">
-          <h2 id={headingId} tabIndex={-1} ref={headingRef}>
-            Market prices
-          </h2>
-          <button type="button" ref={closeRef} onClick={onClose} aria-label="Close prices">
-            ✕
-          </button>
-        </div>
-
-        <div className="table-scroll prices-modal-table">
-          <table>
-            <caption>Buy and sell prices in discovered ports</caption>
-            <thead>
-              <tr>
-                <th scope="col">Port</th>
-                {GOODS.map((good) => (
-                  <th key={good.id} scope="col" title={good.name}>
-                    {good.name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {portIds.map((portId: PortId) => {
-                const market = view.markets[portId];
-                if (!market) return null;
-                return (
-                  <tr key={portId}>
-                    <th scope="row">{PORTS_BY_ID[portId].name}</th>
-                    {GOODS.map((good) => {
-                      const buy = priceAtStock(good.id, market.stock[good.id], 'buy');
-                      const sell = priceAtStock(good.id, market.stock[good.id], 'sell');
-                      return (
-                        <td key={good.id} title={`Buy ${buy} · Sell ${sell}`}>
-                          <span className="price-buy">{buy}</span>
-                          <span aria-hidden="true"> / </span>
-                          <span className="price-sell">{sell}</span>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+    <Modal
+      labelledBy={headingId}
+      onClose={onClose}
+      className="fixed inset-x-0 top-0 bottom-0 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[min(100%-2rem,72rem)] overflow-auto border-(--spacing-frame-border) border-brass bg-gradient-to-b from-wood-500 to-wood-700 p-1 text-foam shadow-[inset_0_0_0_2px_var(--color-wood-900),0_6px_0_rgb(0_0_0_/_0.4)] [clip-path:polygon(0_0.375rem,0.375rem_0.375rem,0.375rem_0,calc(100%-0.375rem)_0,calc(100%-0.375rem)_0.375rem,100%_0.375rem,100%_calc(100%-0.375rem),calc(100%-0.375rem)_calc(100%-0.375rem),calc(100%-0.375rem)_100%,0.375rem_100%,0.375rem_calc(100%-0.375rem),0_calc(100%-0.375rem))]"
+    >
+      <div className="flex items-center justify-between gap-4 border-b-(--spacing-frame-border) border-brass p-3 px-4">
+        <h2
+          id={headingId}
+          className="m-0 text-parchment tracking-wide [text-shadow:0_2px_0_rgb(0_0_0_/_0.45)]"
+        >
+          Market prices
+        </h2>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close prices"
+          className="ledger-btn px-5 py-3"
+        >
+          <span className="ledger-btn-text text-lg leading-none">✕</span>
+        </button>
       </div>
-    </div>
+
+      <div className="m-3 overflow-x-auto border-(--spacing-frame-border) border-brass bg-gradient-to-b from-parchment to-[#e6c88f] p-1 shadow-[inset_0_0_0_2px_var(--color-wood-500),0_4px_0_rgb(0_0_0_/_0.35)] [clip-path:polygon(0_0.375rem,0.375rem_0.375rem,0.375rem_0,calc(100%-0.375rem)_0,calc(100%-0.375rem)_0.375rem,100%_0.375rem,100%_calc(100%-0.375rem),calc(100%-0.375rem)_calc(100%-0.375rem),calc(100%-0.375rem)_100%,0.375rem_100%,0.375rem_calc(100%-0.375rem),0_calc(100%-0.375rem))]">
+        <table className="w-full border-collapse text-ink">
+          <caption className="p-2 text-left font-bold tracking-wide">
+            Buy and sell prices in discovered ports
+          </caption>
+          <thead>
+            <tr>
+              <th
+                scope="col"
+                className="border-b-(--spacing-frame-border) border-wood-500 p-2 text-left"
+              >
+                Port
+              </th>
+              {GOODS.map((good) => (
+                <th
+                  key={good.id}
+                  scope="col"
+                  className="border-b-(--spacing-frame-border) border-wood-500 p-2 text-center whitespace-nowrap"
+                >
+                  {good.name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {portIds.map((portId) => {
+              const market = view.markets[portId];
+              if (!market) return null;
+              const isCurrent = portId === currentPortId;
+              return (
+                <tr
+                  key={portId}
+                  className={isCurrent ? 'bg-parchment-deep/40' : undefined}
+                >
+                  <th
+                    scope="row"
+                    className="border-b-2 border-parchment-deep p-2 text-left"
+                  >
+                    {PORTS_BY_ID[portId].name}
+                    {isCurrent ? (
+                      <span className="sr-only"> (current port)</span>
+                    ) : null}
+                  </th>
+                  {GOODS.map((good) => {
+                    const buy = priceAtStock(
+                      good.id,
+                      market.stock[good.id],
+                      'buy',
+                    );
+                    const sell = priceAtStock(
+                      good.id,
+                      market.stock[good.id],
+                      'sell',
+                    );
+                    return (
+                      <td
+                        key={good.id}
+                        className="border-b-2 border-parchment-deep p-2 text-center whitespace-nowrap"
+                      >
+                        <span className="sr-only">Buy </span>
+                        <span className="font-bold text-green-800">{buy}</span>
+                        <span aria-hidden="true"> / </span>
+                        <span className="sr-only">Sell </span>
+                        <span className="font-bold text-red-800">{sell}</span>
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </Modal>
   );
 }

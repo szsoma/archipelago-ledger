@@ -2,7 +2,7 @@
 import '../test/setup';
 import { GOODS, PORTS_BY_ID } from '@archipelago/content';
 import { createWorld, toGameView } from '@archipelago/simulation';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from './App';
@@ -48,21 +48,27 @@ describe('App shell', () => {
       throw new Error('Test expects a docked starting location');
     }
     expect(
-      screen.getByRole('heading', { name: 'Archipelago Ledger' }).nextElementSibling,
+      screen.getByRole('heading', { name: 'Archipelago Ledger' })
+        .nextElementSibling,
     ).toHaveTextContent(PORTS_BY_ID[view.location.portId].name);
     expect(screen.getByLabelText('Grain: 12 (avg cost 10)')).toBeVisible();
+    expect(
+      screen.getByLabelText('Grain: 12 (avg cost 10)').querySelector('img'),
+    ).toHaveAttribute('src', '/icons/grain.png');
   });
 
   it('opens and closes the prices modal', async () => {
     const user = userEvent.setup();
     render(<App view={toGameView(createWorld(42))} actions={actions} />);
 
-    await user.click(screen.getByRole('button', { name: '💰 Prices' }));
+    await user.click(screen.getByRole('button', { name: 'Prices' }));
     expect(
       screen.getByRole('heading', { name: 'Market prices' }),
     ).toBeVisible();
     expect(
-      screen.getByRole('table', { name: 'Buy and sell prices in discovered ports' }),
+      screen.getByRole('table', {
+        name: 'Buy and sell prices in discovered ports',
+      }),
     ).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Close prices' }));
@@ -75,7 +81,7 @@ describe('App shell', () => {
     const user = userEvent.setup();
     render(<App view={toGameView(createWorld(42))} actions={actions} />);
 
-    await user.click(screen.getByRole('button', { name: '💰 Prices' }));
+    await user.click(screen.getByRole('button', { name: 'Prices' }));
     await user.keyboard('{Escape}');
     expect(
       screen.queryByRole('heading', { name: 'Market prices' }),
@@ -86,9 +92,25 @@ describe('App shell', () => {
     const user = userEvent.setup();
     render(<App view={toGameView(createWorld(42))} actions={actions} />);
 
-    await user.click(screen.getByRole('button', { name: '💰 Prices' }));
+    await user.click(screen.getByRole('button', { name: 'Prices' }));
     for (const good of GOODS) {
       expect(screen.getByText(good.name)).toBeVisible();
     }
+  });
+
+  it('labels buy and sell prices accessibly and marks the current port', async () => {
+    const user = userEvent.setup();
+    render(<App view={toGameView(createWorld(42))} actions={actions} />);
+
+    await user.click(screen.getByRole('button', { name: 'Prices' }));
+    const currentRowHeader = screen.getByRole('rowheader', {
+      name: /Azurehaven/,
+    });
+    expect(currentRowHeader).toHaveTextContent('current port');
+    const row = currentRowHeader.closest('tr');
+    if (!row) throw new Error('Expected a table row');
+    const firstPriceCell = within(row).getAllByRole('cell')[0];
+    if (!firstPriceCell) throw new Error('Expected a price cell');
+    expect(firstPriceCell).toHaveTextContent(/^Buy \d+ \/ Sell \d+$/);
   });
 });
