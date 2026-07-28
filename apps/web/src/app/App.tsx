@@ -1,5 +1,5 @@
 import type { GameView } from '@archipelago/simulation';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { GameActions } from '../game/game-context';
 import { ContractsScreen } from '../screens/ContractsScreen';
 import { FleetScreen } from '../screens/FleetScreen';
@@ -8,8 +8,19 @@ import { LedgerScreen } from '../screens/LedgerScreen';
 import { MapScreen } from '../screens/MapScreen';
 import { PortScreen } from '../screens/PortScreen';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { KeyboardShortcutsModal } from '../components/KeyboardShortcutsModal';
+import { Footer } from './Footer';
 import { Navigation, type ScreenId } from './Navigation';
 import { StatusBar } from './StatusBar';
+
+const SCREEN_SHORTCUTS: Record<string, ScreenId> = {
+  '1': 'map',
+  '2': 'port',
+  '3': 'contracts',
+  '4': 'fleet',
+  '5': 'ledger',
+  '6': 'journal',
+};
 
 export function App({
   view,
@@ -19,6 +30,25 @@ export function App({
   actions: GameActions;
 }) {
   const [screen, setScreen] = useState<ScreenId>('map');
+  const [showShortcuts, setShowShortcuts] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === '?') {
+        event.preventDefault();
+        setShowShortcuts((open) => !open);
+        return;
+      }
+      const nextScreen = SCREEN_SHORTCUTS[event.key];
+      if (nextScreen) {
+        event.preventDefault();
+        setScreen(nextScreen);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
   const content = {
     map: <MapScreen view={view} actions={actions} />,
     port: <PortScreen view={view} actions={actions} />,
@@ -35,6 +65,10 @@ export function App({
         <ErrorBoundary>{content[screen]}</ErrorBoundary>
       </main>
       <Navigation active={screen} onChange={setScreen} />
+      <Footer onShowShortcuts={() => setShowShortcuts(true)} />
+      {showShortcuts ? (
+        <KeyboardShortcutsModal onClose={() => setShowShortcuts(false)} />
+      ) : null}
       <span className="sr-only" data-actions-ready={Boolean(actions)}>
         Game actions ready
       </span>

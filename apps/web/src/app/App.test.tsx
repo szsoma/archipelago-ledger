@@ -113,4 +113,20 @@ describe('App shell', () => {
     if (!firstPriceCell) throw new Error('Expected a price cell');
     expect(firstPriceCell).toHaveTextContent(/^Buy \d+ \/ Sell \d+$/);
   });
+
+  it('navigates with keyboard shortcuts and opens the shortcuts modal', async () => {
+    const user = userEvent.setup();
+    render(<App view={toGameView(createWorld(42))} actions={actions} />);
+
+    await user.keyboard('4');
+    expect(screen.getByRole('heading', { name: 'Fleet' })).toBeVisible();
+
+    await user.keyboard('?');
+    expect(screen.getByRole('heading', { name: 'Keyboard shortcuts' })).toBeVisible();
+
+    await user.keyboard('{Escape}');
+    expect(
+      screen.queryByRole('heading', { name: 'Keyboard shortcuts' }),
+    ).not.toBeInTheDocument();
+  });
 });
