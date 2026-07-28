@@ -4,7 +4,7 @@ test('a corrupt newest revision does not replace the prior valid save', async ({
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Port' }).click();
+  await page.getByRole('button', { name: 'Port', exact: true }).click();
   await page.getByRole('button', { name: 'Buy Grain' }).click();
   await page.getByRole('button', { name: 'Confirm purchase' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
@@ -60,6 +60,6 @@ test('a corrupt newest revision does not replace the prior valid save', async ({
   ).toBe(true);
 
   await page.reload();
-  await expect(page.getByText('500 crowns')).toBeVisible();
+  await expect(page.getByText('500 Réal')).toBeVisible();
   await expect(page.getByText('Save recovery needed')).toBeHidden();
 });

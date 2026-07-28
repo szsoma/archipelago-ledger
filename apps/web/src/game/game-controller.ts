@@ -5,12 +5,16 @@ import type {
   TradeIntent,
   TradeQuote,
   VoyageQuote,
+  WorldState,
 } from '@archipelago/simulation';
 import { exportLatestBackup, importBackup } from '../persistence/backup';
 import type { HybridSaveRepository } from '../persistence/cloud-save-repository';
 import { createHybridSaveRepository } from '../persistence/cloud-save-repository';
 import type { SaveRepository } from '../persistence/save-repository';
 import type { SimulationClient } from './simulation-client';
+
+export const randomSeed = (): number =>
+  crypto.getRandomValues(new Uint32Array(1))[0] ?? 1;
 
 export class GameController {
   private initialization: Promise<void> | null = null;
@@ -35,27 +39,26 @@ export class GameController {
   private async initializeOnce(seed: number): Promise<void> {
     const snapshot = await this.saves.loadLatest();
     await this.client.initialize(seed, snapshot);
-    const stable = await this.client.snapshot();
-    if (snapshot === null) await this.saves.saveAutosave(stable);
-    await this.saves.saveSuspend(stable);
+    if (snapshot === null) {
+      const stable = await this.client.snapshot();
+      await this.saves.persist(stable);
+    }
   }
 
   async command(command: GameCommand): Promise<void> {
     await this.client.command(command);
     const snapshot = await this.client.snapshot();
-    await this.saves.saveAutosave(snapshot);
-    await this.saves.saveSuspend(snapshot);
-    await this.syncCloudSafe();
+    await this.saves.persist(snapshot);
+    await this.syncCloudSafe(snapshot);
   }
 
-  async startNewGame(seed = 1): Promise<void> {
+  async startNewGame(seed = randomSeed()): Promise<void> {
     await this.saves.clearAll();
     await this.saves.clearCloud();
     await this.client.initialize(seed, null);
     const snapshot = await this.client.snapshot();
-    await this.saves.saveAutosave(snapshot);
-    await this.saves.saveSuspend(snapshot);
-    await this.syncCloudSafe();
+    await this.saves.persist(snapshot);
+    await this.syncCloudSafe(snapshot);
   }
 
   quoteTrade(intent: TradeIntent): Promise<TradeQuote> {
@@ -73,16 +76,12 @@ export class GameController {
   async importBackup(blob: Blob): Promise<void> {
     const snapshot = await importBackup(blob, this.saves);
     await this.client.initialize(snapshot.seed, snapshot);
-    await this.syncCloudSafe();
+    await this.syncCloudSafe(snapshot);
   }
 
-  async syncToCloud(): Promise<void> {
-    await this.saves.syncToCloud();
-  }
-
-  private async syncCloudSafe(): Promise<void> {
+  private async syncCloudSafe(snapshot: WorldState): Promise<void> {
     try {
-      await this.saves.syncToCloud();
+      await this.saves.syncToCloud(snapshot);
     } catch {
       /* Offline or unauthenticated users fall back to local saves. */
     }

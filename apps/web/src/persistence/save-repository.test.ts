@@ -33,6 +33,23 @@ describe('SaveRepository', () => {
     expect((await repository.loadLatest())?.revision).toBe(10);
   });
 
+  it('persist writes autosave and suspend records in one pass', async () => {
+    database = createGameDatabase(`persist-test-${crypto.randomUUID()}`);
+    const repository = new SaveRepository(database);
+    const state = createWorld(31);
+    state.revision = 3;
+
+    await repository.persist(state);
+
+    expect((await repository.loadLatest())?.revision).toBe(3);
+    const suspend = await database.saves.get('suspend');
+    expect(suspend?.revision).toBe(3);
+    expect(suspend?.checksum).toHaveLength(64);
+    const autosaves = await repository.listAutosaves();
+    expect(autosaves).toHaveLength(1);
+    expect(autosaves[0]?.revision).toBe(3);
+  });
+
   it('round-trips an exact validated backup', async () => {
     database = createGameDatabase(`backup-test-${crypto.randomUUID()}`);
     const repository = new SaveRepository(database);

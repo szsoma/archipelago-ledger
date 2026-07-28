@@ -18,22 +18,25 @@ test('critical trade path works without pointer input', async ({ page }) => {
     touchTargets.every(({ width, height }) => width >= 48 && height >= 48),
   ).toBe(true);
 
-  await page.getByRole('button', { name: 'Port' }).focus();
+  await page.getByRole('button', { name: 'Port', exact: true }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Azurehaven' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tortuga' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Buy Grain' }).focus();
   await page.keyboard.press('Enter');
-  const quantity = page.getByRole('spinbutton', { name: 'Quantity' });
-  await quantity.focus();
-  await page.keyboard.press('ControlOrMeta+A');
-  await page.keyboard.type('1');
-  await expect(page.getByText(/Total: \d+ crowns/)).toBeVisible();
-  await page.getByRole('button', { name: 'Confirm purchase' }).focus();
+  const dialog = page.getByRole('dialog');
+  const quantity = dialog.getByRole('spinbutton', { name: 'Quantity' });
+  await expect(quantity).toBeFocused();
+  await quantity.fill('1');
+  await expect(dialog.getByText(/Total: \d+ Réal/)).toBeVisible({ timeout: 5000 });
+  const confirm = dialog.getByRole('button', { name: 'Confirm purchase' });
+  await confirm.focus();
   await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
 
-  await page.getByRole('button', { name: 'Fleet' }).focus();
+  const fleet = page.getByRole('button', { name: 'Fleet', exact: true });
+  await fleet.focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByText(/Grain: 1/)).toBeVisible();
+  await expect(page.getByText(/Grain: 1 at average/)).toBeVisible({ timeout: 5000 });
   await expect(page.locator('body')).not.toHaveCSS('overflow-x', 'scroll');
 });

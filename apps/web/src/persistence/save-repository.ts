@@ -56,6 +56,44 @@ export class SaveRepository {
     });
   }
 
+  async persist(snapshot: WorldState): Promise<void> {
+    const checksum = await sha256(snapshot);
+    const createdAt = Date.now();
+    const autosave: SaveRecord = {
+      id: `autosave-${snapshot.revision}-${crypto.randomUUID()}`,
+      kind: 'autosave',
+      revision: snapshot.revision,
+      createdAt,
+      complete: 1,
+      checksum,
+      snapshot: structuredClone(snapshot),
+    };
+    const suspend: SaveRecord = {
+      id: 'suspend',
+      kind: 'suspend',
+      revision: snapshot.revision,
+      createdAt,
+      complete: 1,
+      checksum,
+      snapshot: structuredClone(snapshot),
+    };
+
+    await this.database.transaction('rw', this.database.saves, async () => {
+      await this.database.saves.add(autosave);
+      await this.database.saves.put(suspend);
+      const saves = (
+        await this.database.saves.where('kind').equals('autosave').toArray()
+      ).sort(
+        (left, right) =>
+          right.revision - left.revision || right.createdAt - left.createdAt,
+      );
+      const expired = saves.slice(MAX_AUTOSAVES).map((save) => save.id);
+      if (expired.length > 0) {
+        await this.database.saves.bulkDelete(expired);
+      }
+    });
+  }
+
   async listAutosaves(): Promise<SaveRecord[]> {
     return (
       await this.database.saves.where('kind').equals('autosave').toArray()

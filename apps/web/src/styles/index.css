@@ -94,6 +94,8 @@ img {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-height: 48px;
+  min-width: 48px;
   padding: 10px 20px;
   border: none;
   background: linear-gradient(
