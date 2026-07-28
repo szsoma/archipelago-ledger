@@ -10,8 +10,8 @@ describe('shipyard', () => {
       currentClassId: 'cutter',
       targetClassId: 'sloop',
       purchasePrice: 900,
-      tradeInValue: 200,
-      total: 700,
+      tradeInValue: 240,
+      total: 660,
       capacityAfter: 35,
     });
   });
@@ -24,7 +24,7 @@ describe('shipyard', () => {
     const next = buyShip(state, 'sloop');
 
     expect(next.player.ship.classId).toBe('sloop');
-    expect(next.player.money).toBe(300);
+    expect(next.player.money).toBe(340);
     expect(next.player.cargo.grain.quantity).toBe(4);
   });
 

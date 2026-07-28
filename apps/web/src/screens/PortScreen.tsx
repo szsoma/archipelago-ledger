@@ -169,7 +169,7 @@ export function PortScreen({
           {SHIP_CLASSES.filter(
             (shipClass) => shipClass.id !== currentShip.id,
           ).map((shipClass) => {
-            const tradeIn = Math.floor(currentShip.purchasePrice / 2);
+            const tradeIn = Math.floor(currentShip.purchasePrice * 0.6);
             const total = Math.max(0, shipClass.purchasePrice - tradeIn);
             const fitsCargo = cargoUsed <= shipClass.cargoCapacity;
             return (
