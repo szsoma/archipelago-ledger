@@ -16,9 +16,11 @@ interface PendingShip {
 
 function ShipCard({
   shipClass,
+  badge,
   children,
 }: {
   shipClass: ShipClassDefinition;
+  badge?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   return (
@@ -30,9 +32,9 @@ function ShipCard({
           className="aspect-video w-full object-cover render-pixelated"
           loading="lazy"
         />
-        {children ? (
+        {badge ? (
           <span className="absolute top-2 left-2 rounded-frame bg-gold-light px-2 py-1 text-xs font-bold text-wood-900 shadow-[0_2px_0_rgb(0_0_0_/_0.4)]">
-            {children}
+            {badge}
           </span>
         ) : null}
       </div>
@@ -43,6 +45,7 @@ function ShipCard({
         <li>Daily upkeep: {shipClass.dailyUpkeep} Réal</li>
         <li>Cannons: {shipClass.cannons}</li>
       </ul>
+      {children}
     </li>
   );
 }
@@ -75,7 +78,7 @@ export function ShipyardScreen({
     (total, position) => total + position.quantity,
     0,
   );
-  const tradeInValue = Math.floor(currentShip.purchasePrice * 0.5);
+  const tradeInValue = Math.floor(currentShip.purchasePrice * 0.6);
 
   return (
     <section aria-labelledby="shipyard-heading">
@@ -83,9 +86,10 @@ export function ShipyardScreen({
       {actionError ? <p role="alert">{actionError}</p> : null}
 
       <ul className="grid list-none gap-3 p-0 md:grid-cols-2 lg:grid-cols-3">
-        <ShipCard shipClass={currentShip}>
-          Current ship · trade-in {tradeInValue} Réal
-        </ShipCard>
+        <ShipCard
+          shipClass={currentShip}
+          badge={`Current ship · trade-in ${tradeInValue} Réal`}
+        />
 
         {SHIP_CLASSES.filter(
           (shipClass) => shipClass.id !== currentShip.id,
@@ -96,7 +100,7 @@ export function ShipyardScreen({
             <ShipCard key={shipClass.id} shipClass={shipClass}>
               <button
                 type="button"
-                className="ledger-btn mt-2"
+                className="ledger-btn mt-2 w-full"
                 disabled={view.player.money < total || !fitsCargo}
                 title={
                   fitsCargo

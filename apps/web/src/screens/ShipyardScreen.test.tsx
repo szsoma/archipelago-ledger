@@ -35,7 +35,7 @@ describe('ShipyardScreen', () => {
 
     render(<ShipyardScreen view={view} actions={{ ...actions, command }} />);
 
-    await user.click(screen.getByRole('button', { name: /Buy for 500 Réal/ }));
+    await user.click(screen.getByRole('button', { name: /Buy for 460 Réal/ }));
     expect(screen.getByRole('dialog')).toHaveTextContent(
       /Confirm ship purchase/,
     );

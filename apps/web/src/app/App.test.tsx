@@ -48,9 +48,8 @@ describe('App shell', () => {
       throw new Error('Test expects a docked starting location');
     }
     expect(
-      screen.getByRole('heading', { name: 'Archipelago Ledger' })
-        .nextElementSibling,
-    ).toHaveTextContent(PORTS_BY_ID[view.location.portId].name);
+      screen.getByText(PORTS_BY_ID[view.location.portId].name),
+    ).toBeVisible();
     expect(screen.getByLabelText('Grain: 12 (avg cost 10)')).toBeVisible();
     expect(
       screen.getByLabelText('Grain: 12 (avg cost 10)').querySelector('img'),

@@ -46,10 +46,7 @@ export function StatusBar({ view }: { view: GameView }) {
     <>
       <header className="col-span-full flex flex-wrap items-center justify-between gap-4 border-b-(--spacing-frame-border) border-brass bg-gradient-to-b from-wood-500 to-wood-700 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] shadow-[inset_0_-2px_0_rgb(247_227_161_/_0.35),0_3px_0_rgb(0_0_0_/_0.4)]">
         <div className="grid gap-1">
-          <div>
-            <h1 className="text-parchment text-[clamp(1rem,4vw,1.35rem)] tracking-wide [text-shadow:0_2px_0_var(--color-wood-900)]">
-              Archipelago Ledger
-            </h1>
+          <div className="text-2xl font-bold">
             <LocationLabel view={view} />
           </div>
           <div className="text-foam text-sm">

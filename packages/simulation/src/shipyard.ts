@@ -39,7 +39,7 @@ export function quoteShipPurchase(
     );
   }
 
-  const tradeInValue = Math.floor(current.purchasePrice * 0.5);
+  const tradeInValue = Math.floor(current.purchasePrice * 0.6);
   return {
     currentClassId: current.id,
     targetClassId: target.id,
