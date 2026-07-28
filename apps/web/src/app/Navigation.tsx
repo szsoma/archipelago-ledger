@@ -1,8 +1,15 @@
-export type ScreenId = 'map' | 'port' | 'fleet' | 'ledger' | 'journal';
+export type ScreenId =
+  | 'map'
+  | 'port'
+  | 'contracts'
+  | 'fleet'
+  | 'ledger'
+  | 'journal';
 
 const destinations: { id: ScreenId; label: string }[] = [
   { id: 'map', label: 'Map' },
   { id: 'port', label: 'Port' },
+  { id: 'contracts', label: 'Contracts' },
   { id: 'fleet', label: 'Fleet' },
   { id: 'ledger', label: 'Ledger' },
   { id: 'journal', label: 'Journal' },

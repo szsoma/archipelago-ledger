@@ -21,13 +21,17 @@ const actions = {
 };
 
 describe('App shell', () => {
-  it('moves between five fully labeled destinations', async () => {
+  it('moves between six fully labeled destinations', async () => {
     const user = userEvent.setup();
     render(<App view={toGameView(createWorld(42))} actions={actions} />);
 
     expect(screen.getByRole('heading', { name: 'Regional map' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Fleet' }));
     expect(screen.getByRole('heading', { name: 'Fleet' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Contracts' }));
+    expect(
+      screen.getByRole('heading', { name: 'Contract board' }),
+    ).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Ledger' }));
     expect(screen.getByRole('heading', { name: 'Ledger' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Journal' }));

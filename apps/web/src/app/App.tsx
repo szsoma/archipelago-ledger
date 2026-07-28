@@ -1,6 +1,7 @@
 import type { GameView } from '@archipelago/simulation';
 import { useState, type ReactNode } from 'react';
 import type { GameActions } from '../game/game-context';
+import { ContractsScreen } from '../screens/ContractsScreen';
 import { FleetScreen } from '../screens/FleetScreen';
 import { JournalScreen } from '../screens/JournalScreen';
 import { LedgerScreen } from '../screens/LedgerScreen';
@@ -20,6 +21,7 @@ export function App({
   const content = {
     map: <MapScreen view={view} actions={actions} />,
     port: <PortScreen view={view} actions={actions} />,
+    contracts: <ContractsScreen view={view} actions={actions} />,
     fleet: <FleetScreen view={view} />,
     ledger: <LedgerScreen view={view} />,
     journal: <JournalScreen view={view} actions={actions} />,

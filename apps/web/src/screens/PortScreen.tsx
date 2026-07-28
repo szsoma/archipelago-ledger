@@ -54,11 +54,6 @@ export function PortScreen({
   const portId = view.location.portId;
   const market = view.markets[portId];
   if (!market) throw new Error(`Missing known market ${portId}`);
-  const localContracts = view.contracts.filter(
-    (contract) =>
-      (contract.status === 'offered' && contract.sourcePortId === portId) ||
-      (contract.status === 'accepted' && contract.destinationPortId === portId),
-  );
   const currentShip = SHIP_CLASSES_BY_ID[view.player.ship.classId];
 
   return (
@@ -118,52 +113,6 @@ export function PortScreen({
           </tbody>
         </table>
       </div>
-
-      <section aria-labelledby="contracts-heading">
-        <h3 id="contracts-heading">Contract board</h3>
-        {localContracts.length === 0 ? (
-          <p>No actionable contracts at this port.</p>
-        ) : (
-          <ul className="cards">
-            {localContracts.map((contract) => (
-              <li key={contract.id}>
-                <p>
-                  Deliver {contract.quantity} {contract.goodId} from{' '}
-                  {PORTS_BY_ID[contract.sourcePortId].name} to{' '}
-                  {PORTS_BY_ID[contract.destinationPortId].name} by hour{' '}
-                  {contract.deadlineHour}.
-                </p>
-                <p>Reward: {contract.reward} crowns</p>
-                <button
-                  type="button"
-                  disabled={
-                    contract.status === 'accepted' &&
-                    view.player.cargo[contract.goodId].quantity <
-                      contract.quantity
-                  }
-                  onClick={() =>
-                    void runCommand(
-                      contract.status === 'offered'
-                        ? {
-                            type: 'ACCEPT_CONTRACT',
-                            contractId: contract.id,
-                          }
-                        : {
-                            type: 'COMPLETE_CONTRACT',
-                            contractId: contract.id,
-                          },
-                    )
-                  }
-                >
-                  {contract.status === 'offered'
-                    ? 'Accept contract'
-                    : 'Complete contract'}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
 
       <section aria-labelledby="shipyard-heading">
         <h3 id="shipyard-heading">Shipyard</h3>
