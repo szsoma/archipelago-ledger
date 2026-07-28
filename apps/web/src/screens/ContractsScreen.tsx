@@ -4,8 +4,12 @@ import {
   SHIP_CLASSES_BY_ID,
 } from '@archipelago/content';
 import type { GameView } from '@archipelago/simulation';
-import { useGameCommand } from '../game/use-game-command';
 import type { GameActions } from '../game/game-context';
+import { useGameCommand } from '../game/use-game-command';
+import { formatHour, formatHoursRemaining } from '../lib/format-hour';
+
+const cardClass =
+  'border-b-wood-900 border-r-wood-900 border-2 border-wood-300 bg-gradient-to-b from-wood-700 to-wood-900 p-3 text-foam shadow-[inset_0_0_0_1px_rgb(247_227_161_/_0.15)] rounded-frame';
 
 export function ContractsScreen({
   view,
@@ -29,10 +33,12 @@ export function ContractsScreen({
   }
 
   const portId = view.location.portId;
-  const localContracts = view.contracts.filter(
+  const offeredHere = view.contracts.filter(
     (contract) =>
-      (contract.status === 'offered' && contract.sourcePortId === portId) ||
-      (contract.status === 'accepted' && contract.destinationPortId === portId),
+      contract.status === 'offered' && contract.sourcePortId === portId,
+  );
+  const activeContracts = view.contracts.filter(
+    (contract) => contract.status === 'accepted',
   );
 
   return (
@@ -42,54 +48,92 @@ export function ContractsScreen({
 
       {actionError ? <p role="alert">{actionError}</p> : null}
 
-      {localContracts.length === 0 ? (
+      {offeredHere.length === 0 && activeContracts.length === 0 ? (
         <p>No actionable contracts at this port.</p>
-      ) : (
-        <ul className="grid list-none gap-3 p-0 lg:grid-cols-2">
-          {localContracts.map((contract) => (
-            <li
-              key={contract.id}
-              className="border-b-wood-900 border-r-wood-900 border-2 border-wood-300 bg-gradient-to-b from-wood-700 to-wood-900 p-3 text-foam shadow-[inset_0_0_0_1px_rgb(247_227_161_/_0.15)] rounded-frame"
-            >
-              <p>
-                Deliver {contract.quantity} {GOODS_BY_ID[contract.goodId].name}{' '}
-                from {PORTS_BY_ID[contract.sourcePortId].name} to{' '}
-                {PORTS_BY_ID[contract.destinationPortId].name} by hour{' '}
-                {contract.deadlineHour}.
-              </p>
-              <p>Reward: {contract.reward} crowns</p>
-              <button
-                type="button"
-                className="ledger-btn"
-                disabled={
-                  contract.status === 'accepted' &&
-                  view.player.cargo[contract.goodId].quantity <
-                    contract.quantity
-                }
-                onClick={() =>
-                  void runCommand(
-                    contract.status === 'offered'
-                      ? {
-                          type: 'ACCEPT_CONTRACT',
-                          contractId: contract.id,
-                        }
-                      : {
+      ) : null}
+
+      {offeredHere.length > 0 ? (
+        <>
+          <h3>Offered at this port</h3>
+          <ul className="grid list-none gap-3 p-0 lg:grid-cols-2">
+            {offeredHere.map((contract) => (
+              <li key={contract.id} className={cardClass}>
+                <p>
+                  Deliver {contract.quantity}{' '}
+                  {GOODS_BY_ID[contract.goodId].name} to{' '}
+                  {PORTS_BY_ID[contract.destinationPortId].name} by{' '}
+                  {formatHour(contract.deadlineHour)} (
+                  {formatHoursRemaining(contract.deadlineHour - view.nowHour)}
+                  ).
+                </p>
+                <p>Reward: {contract.reward} crowns</p>
+                <button
+                  type="button"
+                  className="ledger-btn"
+                  onClick={() =>
+                    void runCommand({
+                      type: 'ACCEPT_CONTRACT',
+                      contractId: contract.id,
+                    })
+                  }
+                >
+                  <span className="ledger-btn-text">Accept contract</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+
+      {activeContracts.length > 0 ? (
+        <>
+          <h3>Active contracts</h3>
+          <ul className="grid list-none gap-3 p-0 lg:grid-cols-2">
+            {activeContracts.map((contract) => {
+              const atDestination = contract.destinationPortId === portId;
+              const aboard = view.player.cargo[contract.goodId].quantity;
+              return (
+                <li key={contract.id} className={cardClass}>
+                  <p>
+                    Deliver {contract.quantity}{' '}
+                    {GOODS_BY_ID[contract.goodId].name} to{' '}
+                    {PORTS_BY_ID[contract.destinationPortId].name} by{' '}
+                    {formatHour(contract.deadlineHour)} (
+                    {formatHoursRemaining(
+                      contract.deadlineHour - view.nowHour,
+                    )}
+                    ).
+                  </p>
+                  <p>
+                    Reward: {contract.reward} crowns · Aboard: {aboard}/
+                    {contract.quantity}
+                  </p>
+                  {atDestination ? (
+                    <button
+                      type="button"
+                      className="ledger-btn"
+                      disabled={aboard < contract.quantity}
+                      onClick={() =>
+                        void runCommand({
                           type: 'COMPLETE_CONTRACT',
                           contractId: contract.id,
-                        },
-                  )
-                }
-              >
-                <span className="ledger-btn-text">
-                  {contract.status === 'offered'
-                    ? 'Accept contract'
-                    : 'Complete contract'}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+                        })
+                      }
+                    >
+                      <span className="ledger-btn-text">Complete contract</span>
+                    </button>
+                  ) : (
+                    <p>
+                      Sail to {PORTS_BY_ID[contract.destinationPortId].name} to
+                      complete.
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      ) : null}
 
       <section aria-labelledby="fleet-status-heading" className="mt-4">
         <h3 id="fleet-status-heading">Fleet status</h3>
