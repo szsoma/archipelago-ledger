@@ -64,7 +64,7 @@ export function ShipyardScreen({
       </div>
 
       <h3>Available ships</h3>
-      <ul className="grid list-none gap-3 p-0 lg:grid-cols-2">
+      <ul className="grid list-none gap-3 p-0 md:grid-cols-2 lg:grid-cols-3">
         {SHIP_CLASSES.filter(
           (shipClass) => shipClass.id !== currentShip.id,
         ).map((shipClass) => {
