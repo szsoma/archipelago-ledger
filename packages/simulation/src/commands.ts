@@ -1,6 +1,10 @@
 import type { PortId, ShipClassId } from '@archipelago/content';
 import { acceptContract, completeContract } from './contracts';
-import { MAX_JOURNAL_ENTRIES, MAX_LEDGER_ENTRIES, type WorldState } from './model';
+import {
+  MAX_JOURNAL_ENTRIES,
+  MAX_LEDGER_ENTRIES,
+  type WorldState,
+} from './model';
 import { buyShip } from './shipyard';
 import { applyTrade, type TradeIntent } from './trade';
 import { advanceToNextEvent, depart } from './travel';

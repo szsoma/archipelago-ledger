@@ -122,7 +122,9 @@ describe('App shell', () => {
     expect(screen.getByRole('heading', { name: 'Fleet' })).toBeVisible();
 
     await user.keyboard('?');
-    expect(screen.getByRole('heading', { name: 'Keyboard shortcuts' })).toBeVisible();
+    expect(
+      screen.getByRole('heading', { name: 'Keyboard shortcuts' }),
+    ).toBeVisible();
 
     await user.keyboard('{Escape}');
     expect(

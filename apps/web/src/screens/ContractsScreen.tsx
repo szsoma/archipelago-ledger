@@ -99,9 +99,7 @@ export function ContractsScreen({
                     {GOODS_BY_ID[contract.goodId].name} to{' '}
                     {PORTS_BY_ID[contract.destinationPortId].name} by{' '}
                     {formatHour(contract.deadlineHour)} (
-                    {formatHoursRemaining(
-                      contract.deadlineHour - view.nowHour,
-                    )}
+                    {formatHoursRemaining(contract.deadlineHour - view.nowHour)}
                     ).
                   </p>
                   <p>

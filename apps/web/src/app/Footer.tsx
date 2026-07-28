@@ -4,7 +4,7 @@ export function Footer({ onShowShortcuts }: { onShowShortcuts: () => void }) {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 text-xs">
         <p className="m-0">
           <kbd className="rounded-frame bg-wood-900 px-1.5 py-0.5 font-mono text-brass-bright">
-            1-6
+            1-7
           </kbd>{' '}
           navigate ·{' '}
           <kbd className="rounded-frame bg-wood-900 px-1.5 py-0.5 font-mono text-brass-bright">

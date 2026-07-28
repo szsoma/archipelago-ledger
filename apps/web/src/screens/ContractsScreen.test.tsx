@@ -108,9 +108,7 @@ describe('ContractsScreen', () => {
     view.player.cargo.grain.quantity = 5;
 
     render(<ContractsScreen view={view} actions={actions} />);
-    await user.click(
-      screen.getByRole('button', { name: 'Complete contract' }),
-    );
+    await user.click(screen.getByRole('button', { name: 'Complete contract' }));
     expect(actions.command).toHaveBeenCalledWith({
       type: 'COMPLETE_CONTRACT',
       contractId: 'c-7',

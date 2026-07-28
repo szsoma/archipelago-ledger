@@ -4,10 +4,7 @@ export function formatVoyageDuration(hours: number): string {
   return `${days} day${days === 1 ? '' : 's'}`;
 }
 
-export function formatArrivalETA(
-  arrivalHour: number,
-  nowHour: number,
-): string {
+export function formatArrivalETA(arrivalHour: number, nowHour: number): string {
   const remaining = arrivalHour - nowHour;
   if (remaining <= 0) return 'arriving now';
   const days = Math.floor(remaining / 24);

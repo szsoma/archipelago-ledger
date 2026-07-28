@@ -1,7 +1,4 @@
-import {
-  SHIP_CLASSES,
-  SHIP_CLASSES_BY_ID,
-} from '@archipelago/content';
+import { SHIP_CLASSES, SHIP_CLASSES_BY_ID } from '@archipelago/content';
 import type { GameView } from '@archipelago/simulation';
 import { useId, useState } from 'react';
 import type { GameActions } from '../game/game-context';
@@ -68,50 +65,46 @@ export function ShipyardScreen({
 
       <h3>Available ships</h3>
       <ul className="grid list-none gap-3 p-0 lg:grid-cols-2">
-        {SHIP_CLASSES.filter((shipClass) => shipClass.id !== currentShip.id).map(
-          (shipClass) => {
-            const tradeIn = Math.floor(currentShip.purchasePrice * 0.6);
-            const total = Math.max(0, shipClass.purchasePrice - tradeIn);
-            const fitsCargo = cargoUsed <= shipClass.cargoCapacity;
-            return (
-              <li
-                key={shipClass.id}
-                className="parchment-texture border-b-wood-900 border-r-wood-900 border-2 border-wood-300 bg-gradient-to-b from-wood-700 to-wood-900 p-3 text-foam shadow-[inset_0_0_0_1px_rgb(247_227_161_/_0.15)] rounded-frame"
+        {SHIP_CLASSES.filter(
+          (shipClass) => shipClass.id !== currentShip.id,
+        ).map((shipClass) => {
+          const tradeIn = Math.floor(currentShip.purchasePrice * 0.6);
+          const total = Math.max(0, shipClass.purchasePrice - tradeIn);
+          const fitsCargo = cargoUsed <= shipClass.cargoCapacity;
+          return (
+            <li
+              key={shipClass.id}
+              className="parchment-texture border-b-wood-900 border-r-wood-900 border-2 border-wood-300 bg-gradient-to-b from-wood-700 to-wood-900 p-3 text-foam shadow-[inset_0_0_0_1px_rgb(247_227_161_/_0.15)] rounded-frame"
+            >
+              <img
+                src={shipClass.image}
+                alt=""
+                className="mb-2 aspect-video w-full object-cover render-pixelated"
+                loading="lazy"
+              />
+              <h4>{shipClass.name}</h4>
+              <ul className="list-disc pl-5">
+                <li>Cargo capacity: {shipClass.cargoCapacity}</li>
+                <li>Speed rating: {shipClass.speedRating}</li>
+                <li>Daily upkeep: {shipClass.dailyUpkeep} Réal</li>
+                <li>Cannons: {shipClass.cannons}</li>
+              </ul>
+              <button
+                type="button"
+                className="ledger-btn mt-2"
+                disabled={view.player.money < total || !fitsCargo}
+                title={
+                  fitsCargo
+                    ? undefined
+                    : 'Your current cargo does not fit in this vessel'
+                }
+                onClick={() => setPendingShip({ classId: shipClass.id, total })}
               >
-                <img
-                  src={shipClass.image}
-                  alt=""
-                  className="mb-2 aspect-video w-full object-cover render-pixelated"
-                  loading="lazy"
-                />
-                <h4>{shipClass.name}</h4>
-                <ul className="list-disc pl-5">
-                  <li>Cargo capacity: {shipClass.cargoCapacity}</li>
-                  <li>Speed rating: {shipClass.speedRating}</li>
-                  <li>Daily upkeep: {shipClass.dailyUpkeep} Réal</li>
-                  <li>Cannons: {shipClass.cannons}</li>
-                </ul>
-                <button
-                  type="button"
-                  className="ledger-btn mt-2"
-                  disabled={view.player.money < total || !fitsCargo}
-                  title={
-                    fitsCargo
-                      ? undefined
-                      : 'Your current cargo does not fit in this vessel'
-                  }
-                  onClick={() =>
-                    setPendingShip({ classId: shipClass.id, total })
-                  }
-                >
-                  <span className="ledger-btn-text">
-                    Buy for {total} Réal
-                  </span>
-                </button>
-              </li>
-            );
-          },
-        )}
+                <span className="ledger-btn-text">Buy for {total} Réal</span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
 
       {pendingShip ? (

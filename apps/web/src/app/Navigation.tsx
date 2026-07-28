@@ -1,11 +1,5 @@
 export type ScreenId =
-  | 'map'
-  | 'port'
-  | 'shipyard'
-  | 'contracts'
-  | 'fleet'
-  | 'ledger'
-  | 'journal';
+  'map' | 'port' | 'shipyard' | 'contracts' | 'fleet' | 'ledger' | 'journal';
 
 const destinations: { id: ScreenId; label: string; icon: string }[] = [
   { id: 'map', label: 'Map', icon: '/icons/map.png' },

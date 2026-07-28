@@ -74,7 +74,7 @@ export function createWorld(seed: number): WorldState {
         id: 'journal-0',
         hour: 0,
         level: 'banner',
-        message: 'Wayfinder is ready in Azurehaven.',
+        message: 'Wayfinder is ready in Tortuga.',
       },
     ],
   };

@@ -11,7 +11,13 @@ describe('vertical-slice content', () => {
   it('contains the promised launch slice', () => {
     expect(GOOD_IDS).toHaveLength(6);
     expect(PORT_IDS).toHaveLength(6);
-    expect(SHIP_CLASS_IDS).toEqual(['cutter', 'sloop', 'brig']);
+    expect(SHIP_CLASS_IDS).toEqual([
+      'cutter',
+      'schooner',
+      'caravel',
+      'brig',
+      'barque',
+    ]);
     expect(ROUTES).toHaveLength(8);
   });
 

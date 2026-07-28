@@ -144,8 +144,7 @@ export function TradeSheet({
             <p>Total: {quote.total} Réal</p>
             <p>
               Money after trade:{' '}
-              {side === 'buy' ? money - quote.total : money + quote.total}{' '}
-              Réal
+              {side === 'buy' ? money - quote.total : money + quote.total} Réal
             </p>
             <p>
               First unit {quote.firstUnitPrice}; last unit {quote.lastUnitPrice}

@@ -51,7 +51,11 @@ describe('TradeSheet', () => {
     ).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Confirm purchase' }));
-    const expectedIntent = { goodId: 'grain', side: 'buy', quantity: 2 } as const;
+    const expectedIntent = {
+      goodId: 'grain',
+      side: 'buy',
+      quantity: 2,
+    } as const;
     expect(command).toHaveBeenCalledWith({
       type: 'TRADE',
       intent: expectedIntent,
@@ -61,7 +65,11 @@ describe('TradeSheet', () => {
   it('offers a Max button capped by affordability and previews money after trade', async () => {
     const user = userEvent.setup();
     const quoteTrade = vi.fn().mockImplementation((intent) => {
-      const typedIntent = intent as { goodId: 'grain'; side: 'buy'; quantity: number };
+      const typedIntent = intent as {
+        goodId: 'grain';
+        side: 'buy';
+        quantity: number;
+      };
       const { quantity } = typedIntent;
       const total = quantity * 11;
       if (total > 25) {

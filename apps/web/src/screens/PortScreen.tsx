@@ -1,4 +1,9 @@
-import { GOODS, PORTS_BY_ID, SHIP_CLASSES_BY_ID, type GoodId } from '@archipelago/content';
+import {
+  GOODS,
+  PORTS_BY_ID,
+  SHIP_CLASSES_BY_ID,
+  type GoodId,
+} from '@archipelago/content';
 import { priceAtStock, type GameView } from '@archipelago/simulation';
 import { useState } from 'react';
 import type { GameActions } from '../game/game-context';
@@ -20,10 +25,7 @@ export function PortScreen({
   const [selectedTrade, setSelectedTrade] = useState<SelectedTrade | null>(
     null,
   );
-  const { actionError } = useGameCommand(
-    actions,
-    'Port action failed',
-  );
+  const { actionError } = useGameCommand(actions, 'Port action failed');
 
   if (view.location.kind !== 'docked') {
     return (

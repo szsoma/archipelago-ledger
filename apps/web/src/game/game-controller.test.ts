@@ -35,10 +35,7 @@ describe('GameController.startNewGame', () => {
   it('defaults to a random seed and honors an explicit one', async () => {
     database = createGameDatabase(`seed-test-${crypto.randomUUID()}`);
     const { client, initialize } = fakeClient();
-    const controller = new GameController(
-      client,
-      new SaveRepository(database),
-    );
+    const controller = new GameController(client, new SaveRepository(database));
 
     let generated = 100;
     vi.spyOn(crypto, 'getRandomValues').mockImplementation((array) => {
@@ -59,7 +56,9 @@ describe('GameController.startNewGame', () => {
 
 describe('randomSeed', () => {
   it('falls back to 1 if crypto is unavailable', () => {
-    const spy = vi.spyOn(crypto, 'getRandomValues').mockReturnValue(new Uint32Array(0));
+    const spy = vi
+      .spyOn(crypto, 'getRandomValues')
+      .mockReturnValue(new Uint32Array(0));
     expect(randomSeed()).toBe(1);
     spy.mockRestore();
   });

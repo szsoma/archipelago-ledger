@@ -28,7 +28,9 @@ test('critical trade path works without pointer input', async ({ page }) => {
   const quantity = dialog.getByRole('spinbutton', { name: 'Quantity' });
   await expect(quantity).toBeFocused();
   await quantity.fill('1');
-  await expect(dialog.getByText(/Total: \d+ Réal/)).toBeVisible({ timeout: 5000 });
+  await expect(dialog.getByText(/Total: \d+ Réal/)).toBeVisible({
+    timeout: 5000,
+  });
   const confirm = dialog.getByRole('button', { name: 'Confirm purchase' });
   await confirm.focus();
   await page.keyboard.press('Enter');
@@ -37,6 +39,8 @@ test('critical trade path works without pointer input', async ({ page }) => {
   const fleet = page.getByRole('button', { name: 'Fleet', exact: true });
   await fleet.focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByText(/Grain: 1 at average/)).toBeVisible({ timeout: 5000 });
+  await expect(page.getByText(/Grain: 1 at average \d+/)).toBeVisible({
+    timeout: 5000,
+  });
   await expect(page.locator('body')).not.toHaveCSS('overflow-x', 'scroll');
 });

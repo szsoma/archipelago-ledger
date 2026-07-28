@@ -13,11 +13,7 @@ const SHORTCUTS = [
   { keys: 'Esc', action: 'Close modals' },
 ];
 
-export function KeyboardShortcutsModal({
-  onClose,
-}: {
-  onClose: () => void;
-}) {
+export function KeyboardShortcutsModal({ onClose }: { onClose: () => void }) {
   const headingId = useId();
   return (
     <Modal
@@ -48,11 +44,7 @@ export function KeyboardShortcutsModal({
           ))}
         </tbody>
       </table>
-      <button
-        type="button"
-        className="ledger-btn mt-4"
-        onClick={onClose}
-      >
+      <button type="button" className="ledger-btn mt-4" onClick={onClose}>
         <span className="ledger-btn-text">Close</span>
       </button>
     </Modal>
