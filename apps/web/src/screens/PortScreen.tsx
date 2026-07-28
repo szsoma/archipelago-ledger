@@ -4,16 +4,23 @@ import {
   SHIP_CLASSES,
   SHIP_CLASSES_BY_ID,
   type GoodId,
+  type ShipClassId,
 } from '@archipelago/content';
 import { priceAtStock, type GameView } from '@archipelago/simulation';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { GameActions } from '../game/game-context';
 import { useGameCommand } from '../game/use-game-command';
+import { Modal } from '../components/Modal';
 import { TradeSheet } from '../trade/TradeSheet';
 
 interface SelectedTrade {
   goodId: GoodId;
   side: 'buy' | 'sell';
+}
+
+interface PendingShip {
+  classId: ShipClassId;
+  total: number;
 }
 
 export function PortScreen({
@@ -26,6 +33,8 @@ export function PortScreen({
   const [selectedTrade, setSelectedTrade] = useState<SelectedTrade | null>(
     null,
   );
+  const [pendingShip, setPendingShip] = useState<PendingShip | null>(null);
+  const shipConfirmHeadingId = useId();
   const { actionError, runCommand } = useGameCommand(
     actions,
     'Port action failed',
@@ -190,12 +199,7 @@ export function PortScreen({
                       ? undefined
                       : 'Your current cargo does not fit in this vessel'
                   }
-                  onClick={() =>
-                    void runCommand({
-                      type: 'BUY_SHIP',
-                      classId: shipClass.id,
-                    })
-                  }
+                  onClick={() => setPendingShip({ classId: shipClass.id, total })}
                 >
                   <span className="ledger-btn-text">
                     Buy {shipClass.name} for {total}
@@ -206,6 +210,56 @@ export function PortScreen({
           })}
         </ul>
       </section>
+
+      {pendingShip ? (
+        <Modal
+          labelledBy={shipConfirmHeadingId}
+          onClose={() => setPendingShip(null)}
+          className="fixed inset-x-0 top-0 bottom-0 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[min(100%-2rem,32rem)] overflow-auto border-(--spacing-frame-border) border-brass bg-gradient-to-b from-wood-500 to-wood-700 p-4 text-foam shadow-[inset_0_0_0_2px_var(--color-wood-900),0_6px_0_rgb(0_0_0_/_0.4)] [clip-path:polygon(0_0.375rem,0.375rem_0.375rem,0.375rem_0,calc(100%-0.375rem)_0,calc(100%-0.375rem)_0.375rem,100%_0.375rem,100%_calc(100%-0.375rem),calc(100%-0.375rem)_calc(100%-0.375rem),calc(100%-0.375rem)_100%,0.375rem_100%,0.375rem_calc(100%-0.375rem),0_calc(100%-0.375rem))]"
+        >
+          <h2 id={shipConfirmHeadingId} className="text-parchment">
+            Confirm ship purchase
+          </h2>
+          {(() => {
+            const shipClass = SHIP_CLASSES_BY_ID[pendingShip.classId];
+            return (
+              <>
+                <p>
+                  Buy the <strong>{shipClass.name}</strong>?
+                </p>
+                <ul className="list-disc pl-5">
+                  <li>Cargo capacity: {shipClass.cargoCapacity}</li>
+                  <li>Speed rating: {shipClass.speedRating}</li>
+                  <li>Daily upkeep: {shipClass.dailyUpkeep} crowns</li>
+                </ul>
+                <p>Total after trade-in: {pendingShip.total} crowns</p>
+              </>
+            );
+          })()}
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              className="ledger-btn"
+              onClick={() => setPendingShip(null)}
+            >
+              <span className="ledger-btn-text">Cancel</span>
+            </button>
+            <button
+              type="button"
+              className="ledger-btn"
+              onClick={() => {
+                void runCommand({
+                  type: 'BUY_SHIP',
+                  classId: pendingShip.classId,
+                });
+                setPendingShip(null);
+              }}
+            >
+              <span className="ledger-btn-text">Confirm purchase</span>
+            </button>
+          </div>
+        </Modal>
+      ) : null}
 
       {selectedTrade ? (
         <TradeSheet
