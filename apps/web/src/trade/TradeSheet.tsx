@@ -139,7 +139,7 @@ export function TradeSheet({
         {quote ? (
           <div
             aria-live="polite"
-            className="border-b-wood-900 border-r-wood-900 border-2 border-wood-300 p-3 text-foam shadow-[inset_0_0_0_1px_rgb(247_227_161_/_0.15)] rounded-frame bg-gradient-to-b from-wood-700 to-wood-900"
+            className="parchment-texture border-b-wood-900 border-r-wood-900 border-2 border-wood-300 p-3 text-foam shadow-[inset_0_0_0_1px_rgb(247_227_161_/_0.15)] rounded-frame bg-gradient-to-b from-wood-700 to-wood-900"
           >
             <p>Total: {quote.total} crowns</p>
             <p>

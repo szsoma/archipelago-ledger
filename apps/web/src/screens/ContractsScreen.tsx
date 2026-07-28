@@ -9,7 +9,7 @@ import { useGameCommand } from '../game/use-game-command';
 import { formatHour, formatHoursRemaining } from '../lib/format-hour';
 
 const cardClass =
-  'border-b-wood-900 border-r-wood-900 border-2 border-wood-300 bg-gradient-to-b from-wood-700 to-wood-900 p-3 text-foam shadow-[inset_0_0_0_1px_rgb(247_227_161_/_0.15)] rounded-frame';
+  'parchment-texture border-b-wood-900 border-r-wood-900 border-2 border-wood-300 bg-gradient-to-b from-wood-700 to-wood-900 p-3 text-foam shadow-[inset_0_0_0_1px_rgb(247_227_161_/_0.15)] rounded-frame';
 
 export function ContractsScreen({
   view,
