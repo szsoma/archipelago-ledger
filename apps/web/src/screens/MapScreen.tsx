@@ -10,14 +10,20 @@ import type { MapScene } from '../map/create-map-scene';
 export function MapScreen({
   view,
   actions,
+  selectedPortId,
+  quote,
+  quoteError,
+  onSelectPort,
 }: {
   view: GameView;
   actions: GameActions;
+  selectedPortId: PortId | null;
+  quote: VoyageQuote | null;
+  quoteError: string | null;
+  onSelectPort: (portId: PortId) => void;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const [selected, setSelected] = useState<PortId | null>(null);
-  const [quote, setQuote] = useState<VoyageQuote | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [mapError, setMapError] = useState<string | null>(null);
   const { actionError, runCommand } = useGameCommand(actions, 'Voyage failed');
 
   useEffect(() => {
@@ -28,7 +34,7 @@ export function MapScreen({
     host.dataset.mapReady = 'false';
     void import('../map/create-map-scene')
       .then(({ createMapScene }) =>
-        createMapScene(host, view.discoveredPortIds, setSelected),
+        createMapScene(host, view.discoveredPortIds, onSelectPort),
       )
       .then((created) => {
         if (disposed) {
@@ -40,7 +46,7 @@ export function MapScreen({
       })
       .catch((reason: unknown) => {
         if (!disposed) {
-          setError(
+          setMapError(
             reason instanceof Error ? reason.message : 'Map rendering failed',
           );
         }
@@ -50,30 +56,7 @@ export function MapScreen({
       delete host.dataset.mapReady;
       scene?.destroy();
     };
-  }, [view.discoveredPortIds]);
-
-  useEffect(() => {
-    setQuote(null);
-    if (!selected || view.location.kind !== 'docked') {
-      return;
-    }
-    let active = true;
-    setError(null);
-    void actions
-      .quoteVoyage(selected)
-      .then((nextQuote) => {
-        if (active) setQuote(nextQuote);
-      })
-      .catch((reason: unknown) => {
-        if (active) {
-          setQuote(null);
-          setError(reason instanceof Error ? reason.message : 'Route failed');
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [actions, selected, view.location.kind]);
+  }, [onSelectPort, view.discoveredPortIds]);
 
   if (view.location.kind === 'at-sea') {
     const voyage = view.location.voyage;
@@ -129,8 +112,8 @@ export function MapScreen({
               <button
                 type="button"
                 className="ledger-btn"
-                onClick={() => setSelected(portId)}
-                aria-pressed={selected === portId}
+                onClick={() => onSelectPort(portId)}
+                aria-pressed={selectedPortId === portId}
               >
                 <span className="ledger-btn-text">
                   Plot route to {PORTS_BY_ID[portId].name}
@@ -139,7 +122,9 @@ export function MapScreen({
             </li>
           ))}
         </ul>
-        {error ? <p role="alert">{error}</p> : null}
+        {(mapError ?? quoteError) ? (
+          <p role="alert">{mapError ?? quoteError}</p>
+        ) : null}
         {actionError ? <p role="alert">{actionError}</p> : null}
         {quote ? (
           <div className="mt-4 border-l-[0.375rem] border-coral bg-parchment p-3 font-semibold text-ink shadow-[0_4px_0_rgb(0_0_0_/_0.35)]">

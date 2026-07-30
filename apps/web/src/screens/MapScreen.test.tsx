@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import '../test/setup';
 import { createWorld, toGameView } from '@archipelago/simulation';
-import type { VoyageQuote } from '@archipelago/simulation';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -14,7 +13,7 @@ vi.mock('../map/create-map-scene', () => ({
 describe('MapScreen', () => {
   it('previews and confirms a voyage without drag-only interaction', async () => {
     const user = userEvent.setup();
-    const quoteVoyage = vi.fn().mockResolvedValue({
+    const quote = {
       routeId: 'azurehaven-coral-reach',
       from: 'azurehaven',
       to: 'coral-reach',
@@ -22,16 +21,20 @@ describe('MapScreen', () => {
       cost: 3,
       risk: 'low',
       discoversPort: true,
-    });
+    } as const;
     const command = vi.fn().mockResolvedValue(undefined);
 
     render(
       <MapScreen
         view={toGameView(createWorld(42))}
+        selectedPortId="coral-reach"
+        quote={quote}
+        quoteError={null}
+        onSelectPort={vi.fn()}
         actions={{
           command,
           quoteTrade: vi.fn(),
-          quoteVoyage,
+          quoteVoyage: vi.fn(),
           exportBackup: vi.fn(),
           importBackup: vi.fn(),
           startNewGame: vi.fn(),
@@ -39,12 +42,7 @@ describe('MapScreen', () => {
       />,
     );
 
-    await user.click(
-      screen.getByRole('button', { name: 'Plot route to Port Royal' }),
-    );
-    expect(
-      await screen.findByText('under a day · 3 Réal · low risk'),
-    ).toBeVisible();
+    expect(screen.getByText('under a day · 3 Réal · low risk')).toBeVisible();
     expect(screen.getByText('This voyage discovers a new port.')).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Depart' }));
@@ -54,30 +52,18 @@ describe('MapScreen', () => {
     });
   });
 
-  it('clears the previous quote while a new route is being quoted', async () => {
+  it('reports route selection to the shell without requesting a quote', async () => {
     const user = userEvent.setup();
-    let resolveSecond: ((quote: VoyageQuote) => void) | undefined;
-    const quoteVoyage = vi
-      .fn()
-      .mockResolvedValueOnce({
-        routeId: 'azurehaven-bellwater',
-        from: 'azurehaven',
-        to: 'bellwater',
-        hours: 18,
-        cost: 3,
-        risk: 'low',
-        discoversPort: true,
-      })
-      .mockImplementationOnce(
-        () =>
-          new Promise<VoyageQuote>((resolve) => {
-            resolveSecond = resolve;
-          }),
-      );
+    const quoteVoyage = vi.fn();
+    const onSelectPort = vi.fn();
 
     render(
       <MapScreen
         view={toGameView(createWorld(42))}
+        selectedPortId={null}
+        quote={null}
+        quoteError={null}
+        onSelectPort={onSelectPort}
         actions={{
           command: vi.fn(),
           quoteTrade: vi.fn(),
@@ -92,25 +78,8 @@ describe('MapScreen', () => {
     await user.click(
       screen.getByRole('button', { name: 'Plot route to Nassau' }),
     );
-    expect(await screen.findByText(/under a day/)).toBeVisible();
 
-    await user.click(
-      screen.getByRole('button', { name: 'Plot route to Port Royal' }),
-    );
-    expect(screen.queryByText(/under a day/)).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Depart' }),
-    ).not.toBeInTheDocument();
-
-    resolveSecond?.({
-      routeId: 'azurehaven-coral-reach',
-      from: 'azurehaven',
-      to: 'coral-reach',
-      hours: 12,
-      cost: 3,
-      risk: 'low',
-      discoversPort: true,
-    });
-    expect(await screen.findByText(/under a day/)).toBeVisible();
+    expect(onSelectPort).toHaveBeenCalledWith('bellwater');
+    expect(quoteVoyage).not.toHaveBeenCalled();
   });
 });
