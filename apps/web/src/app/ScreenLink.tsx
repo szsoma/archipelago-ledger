@@ -5,25 +5,21 @@ import {
   type ScreenId,
 } from './screen-state';
 
-interface ScreenLinkProps {
-  screen: ScreenId;
-  children: ReactNode;
-  className?: string;
-  current?: boolean;
-  onBeforeNavigate?: () => void;
-  onNavigate?: () => void;
-  hash?: string;
-}
-
 export function ScreenLink({
   screen,
   children,
   className,
-  current = false,
-  onBeforeNavigate,
+  current,
   onNavigate,
-  hash = '',
-}: ScreenLinkProps) {
+  hash,
+}: {
+  screen: ScreenId;
+  children: ReactNode;
+  className?: string;
+  current?: boolean;
+  onNavigate?: () => void;
+  hash?: string;
+}) {
   function handleClick(event: MouseEvent<HTMLAnchorElement>): void {
     if (
       event.defaultPrevented ||
@@ -35,25 +31,23 @@ export function ScreenLink({
     ) {
       return;
     }
-
     event.preventDefault();
-    onBeforeNavigate?.();
     navigateToScreen({ screen }, 'push', hash);
     onNavigate?.();
-
     if (hash) {
-      window.requestAnimationFrame(() => {
-        document.querySelector<HTMLElement>(hash)?.scrollIntoView?.();
-      });
+      window.setTimeout(
+        () => document.querySelector<HTMLElement>(hash)?.scrollIntoView?.(),
+        0,
+      );
     }
   }
 
   return (
     <a
       href={buildScreenHref(screen, hash)}
-      className={className}
-      aria-current={current ? 'page' : undefined}
       onClick={handleClick}
+      aria-current={current ? 'page' : undefined}
+      className={className}
     >
       {children}
     </a>

@@ -22,21 +22,20 @@ export interface ScreenState {
 const SCREEN_CHANGE_EVENT = 'archipelago:screenchange';
 
 function isScreenId(value: string | null): value is ScreenId {
-  return SCREEN_IDS.some((screenId) => screenId === value);
+  return SCREEN_IDS.some((screen) => screen === value);
 }
 
 function isPortId(value: string | null): value is PortId {
-  return value !== null && Object.hasOwn(PORTS_BY_ID, value);
+  return value !== null && value in PORTS_BY_ID;
 }
 
 export function parseScreenState(search: string): ScreenState {
   const params = new URLSearchParams(search);
-  const screen = params.get('screen');
-  const selectedPortId = params.get('port');
-
+  const requestedScreen = params.get('screen');
+  const requestedPort = params.get('port');
   return {
-    screen: isScreenId(screen) ? screen : 'map',
-    selectedPortId: isPortId(selectedPortId) ? selectedPortId : null,
+    screen: isScreenId(requestedScreen) ? requestedScreen : 'map',
+    selectedPortId: isPortId(requestedPort) ? requestedPort : null,
   };
 }
 
@@ -51,7 +50,6 @@ function getServerSnapshot(): string {
 function subscribe(onStoreChange: () => void): () => void {
   window.addEventListener('popstate', onStoreChange);
   window.addEventListener(SCREEN_CHANGE_EVENT, onStoreChange);
-
   return () => {
     window.removeEventListener('popstate', onStoreChange);
     window.removeEventListener(SCREEN_CHANGE_EVENT, onStoreChange);
@@ -59,62 +57,43 @@ function subscribe(onStoreChange: () => void): () => void {
 }
 
 export function useScreenState(): ScreenState {
-  const search = useSyncExternalStore(
-    subscribe,
-    getSnapshot,
-    getServerSnapshot,
-  );
-
+  const search = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   return useMemo(() => parseScreenState(search), [search]);
 }
 
-function buildHref(
-  updateParams: (params: URLSearchParams) => void,
-  hash: string,
-): string {
-  const params = new URLSearchParams(window.location.search);
-  updateParams(params);
-  const search = params.toString();
-
-  return `${window.location.pathname}${search ? `?${search}` : ''}${hash}`;
-}
-
-function notifyScreenChange(): void {
-  window.dispatchEvent(new Event(SCREEN_CHANGE_EVENT));
+function updateUrl(next: Partial<ScreenState>): URL {
+  const url = new URL(window.location.href);
+  if (next.screen) url.searchParams.set('screen', next.screen);
+  if ('selectedPortId' in next) {
+    if (next.selectedPortId) url.searchParams.set('port', next.selectedPortId);
+    else url.searchParams.delete('port');
+  }
+  return url;
 }
 
 export function navigateToScreen(
-  next: { screen: ScreenId; selectedPortId?: PortId | null },
+  next: Partial<ScreenState> & Pick<ScreenState, 'screen'>,
   mode: 'push' | 'replace' = 'push',
   hash = '',
 ): void {
-  const href = buildHref((params) => {
-    params.set('screen', next.screen);
-
-    if (next.selectedPortId === null) {
-      params.delete('port');
-    } else if (next.selectedPortId !== undefined) {
-      params.set('port', next.selectedPortId);
-    }
-  }, hash);
-
-  window.history[`${mode}State`](window.history.state, '', href);
-  notifyScreenChange();
+  const url = updateUrl(next);
+  url.hash = hash;
+  window.history[mode === 'push' ? 'pushState' : 'replaceState'](
+    null,
+    '',
+    url,
+  );
+  window.dispatchEvent(new Event(SCREEN_CHANGE_EVENT));
 }
 
 export function selectPort(selectedPortId: PortId | null): void {
-  const href = buildHref((params) => {
-    if (selectedPortId === null) {
-      params.delete('port');
-    } else {
-      params.set('port', selectedPortId);
-    }
-  }, window.location.hash);
-
-  window.history.replaceState(window.history.state, '', href);
-  notifyScreenChange();
+  const url = updateUrl({ selectedPortId });
+  window.history.replaceState(null, '', url);
+  window.dispatchEvent(new Event(SCREEN_CHANGE_EVENT));
 }
 
 export function buildScreenHref(screen: ScreenId, hash = ''): string {
-  return buildHref((params) => params.set('screen', screen), hash);
+  const url = updateUrl({ screen });
+  url.hash = hash;
+  return `${url.pathname}${url.search}${url.hash}`;
 }
