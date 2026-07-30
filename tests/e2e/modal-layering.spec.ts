@@ -9,7 +9,7 @@ test('trade sheet confirm stays clickable above the phone navigation', async ({
     page.getByRole('heading', { name: 'Regional map' }),
   ).toBeVisible();
 
-  await page.getByRole('button', { name: 'Port', exact: true }).click();
+  await page.getByRole('link', { name: 'Current port' }).click();
   await page.getByRole('button', { name: 'Buy Grain' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('spinbutton', { name: 'Quantity' }).fill('1');
@@ -18,7 +18,7 @@ test('trade sheet confirm stays clickable above the phone navigation', async ({
   // Pre-fix this click timed out: the bottom navigation covered the button.
   await dialog.getByRole('button', { name: 'Confirm purchase' }).click();
   await expect(dialog).toBeHidden();
-  await page.getByRole('button', { name: 'Fleet', exact: true }).click();
+  await page.keyboard.press('3');
   await expect(page.getByRole('heading', { name: 'Fleet' })).toBeVisible({
     timeout: 5000,
   });
@@ -33,7 +33,7 @@ test('trade sheet closes with Escape', async ({ page }) => {
     page.getByRole('heading', { name: 'Regional map' }),
   ).toBeVisible();
 
-  await page.getByRole('button', { name: 'Port', exact: true }).click();
+  await page.getByRole('link', { name: 'Current port' }).click();
   await page.getByRole('button', { name: 'Buy Grain' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
@@ -65,4 +65,27 @@ test('prices modal heading is not covered by the sidebar', async ({ page }) => {
 
   await page.keyboard.press('Escape');
   await expect(heading).toBeHidden();
+});
+
+test('More restores its opener after close and a drawer transition', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(
+    page.getByRole('heading', { name: 'Regional map' }),
+  ).toBeVisible();
+  const moreButton = page.getByRole('button', { name: 'More' });
+
+  await moreButton.click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  await expect(moreButton).toBeFocused();
+
+  await moreButton.click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: "Captain's Log" })
+    .click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  await expect(moreButton).toBeFocused();
 });

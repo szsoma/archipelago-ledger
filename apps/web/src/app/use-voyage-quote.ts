@@ -3,42 +3,92 @@ import type { GameView, VoyageQuote } from '@archipelago/simulation';
 import { useEffect, useState } from 'react';
 import type { GameActions } from '../game/game-context';
 
+interface QuoteRequestContext {
+  selectedPortId: PortId;
+  originPortId: PortId;
+  revision: number;
+}
+
+interface QuoteResult {
+  context: QuoteRequestContext;
+  quote: VoyageQuote | null;
+  quoteError: string | null;
+}
+
+function sameContext(
+  left: QuoteRequestContext,
+  right: QuoteRequestContext,
+): boolean {
+  return (
+    left.selectedPortId === right.selectedPortId &&
+    left.originPortId === right.originPortId &&
+    left.revision === right.revision
+  );
+}
+
 export function useVoyageQuote(
   view: GameView,
   actions: GameActions,
   selectedPortId: PortId | null,
 ): { quote: VoyageQuote | null; quoteError: string | null } {
-  const [quote, setQuote] = useState<VoyageQuote | null>(null);
-  const [quoteError, setQuoteError] = useState<string | null>(null);
+  const [result, setResult] = useState<QuoteResult | null>(null);
+  const originPortId =
+    view.location.kind === 'docked' ? view.location.portId : null;
+  const currentContext =
+    selectedPortId && originPortId && selectedPortId !== originPortId
+      ? {
+          selectedPortId,
+          originPortId,
+          revision: view.revision,
+        }
+      : null;
 
   useEffect(() => {
-    setQuote(null);
-    setQuoteError(null);
-    if (
-      !selectedPortId ||
-      view.location.kind === 'at-sea' ||
-      selectedPortId === view.location.portId
-    ) {
+    if (!currentContext) {
+      setResult(null);
       return;
     }
 
+    const requestContext = currentContext;
+    setResult({
+      context: requestContext,
+      quote: null,
+      quoteError: null,
+    });
     let active = true;
     void actions
-      .quoteVoyage(selectedPortId)
+      .quoteVoyage(requestContext.selectedPortId)
       .then((nextQuote) => {
-        if (active) setQuote(nextQuote);
+        if (active) {
+          setResult({
+            context: requestContext,
+            quote: nextQuote,
+            quoteError: null,
+          });
+        }
       })
       .catch((reason: unknown) => {
         if (active) {
-          setQuoteError(
-            reason instanceof Error ? reason.message : 'Route failed',
-          );
+          setResult({
+            context: requestContext,
+            quote: null,
+            quoteError:
+              reason instanceof Error ? reason.message : 'Route failed',
+          });
         }
       });
     return () => {
       active = false;
     };
-  }, [actions, selectedPortId, view.location, view.revision]);
+  }, [actions, selectedPortId, originPortId, view.revision]);
 
-  return { quote, quoteError };
+  if (
+    !result ||
+    !currentContext ||
+    !sameContext(result.context, currentContext)
+  ) {
+    return { quote: null, quoteError: null };
+  }
+
+  return { quote: result.quote, quoteError: result.quoteError };
 }

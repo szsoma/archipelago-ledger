@@ -33,6 +33,21 @@ export function CommandDeckShell({
   const [overlay, setOverlay] = useState<Overlay>(null);
   const workspaceRef = useRef<HTMLElement>(null);
   const previousScreen = useRef(screenState.screen);
+  const previousOverlay = useRef<Overlay>(null);
+  const overlayOpener = useRef<HTMLElement | null>(null);
+
+  function openOverlay(nextOverlay: Exclude<Overlay, null>): void {
+    if (overlay === null) {
+      const activeElement = document.activeElement;
+      overlayOpener.current =
+        activeElement instanceof HTMLElement ? activeElement : null;
+    }
+    setOverlay(nextOverlay);
+  }
+
+  function closeOverlay(): void {
+    setOverlay(null);
+  }
 
   useEffect(() => {
     if (previousScreen.current === screenState.screen) return;
@@ -42,11 +57,22 @@ export function CommandDeckShell({
   }, [screenState.screen]);
 
   useEffect(() => {
-    const openShortcuts = () => setOverlay('shortcuts');
+    const wasOpen = previousOverlay.current !== null;
+    previousOverlay.current = overlay;
+
+    if (wasOpen && overlay === null) {
+      const opener = overlayOpener.current;
+      overlayOpener.current = null;
+      opener?.focus({ preventScroll: true });
+    }
+  }, [overlay]);
+
+  useEffect(() => {
+    const openShortcuts = () => openOverlay('shortcuts');
     window.addEventListener('archipelago:shortcuts', openShortcuts);
     return () =>
       window.removeEventListener('archipelago:shortcuts', openShortcuts);
-  }, []);
+  }, [overlay]);
 
   return (
     <div className="command-shell grid min-h-dvh grid-cols-1 grid-rows-[auto_1fr_auto] pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:grid-cols-[11rem_minmax(0,1fr)_20rem] lg:grid-rows-[auto_minmax(0,1fr)_auto] lg:pb-0">
@@ -56,7 +82,7 @@ export function CommandDeckShell({
       >
         Skip to workspace
       </a>
-      <ResourceBar view={view} onOpenProfile={() => setOverlay('more')} />
+      <ResourceBar view={view} onOpenProfile={() => openOverlay('more')} />
       <NavigationRail active={screenState.screen} />
       <main
         id="game-workspace"
@@ -64,46 +90,46 @@ export function CommandDeckShell({
         tabIndex={-1}
         className="command-workspace min-w-0 overflow-auto p-4 focus:outline-none"
       >
-        <ErrorBoundary>{children}</ErrorBoundary>
+        <ErrorBoundary key={screenState.screen}>{children}</ErrorBoundary>
       </main>
       <IntelligencePanel
         intelligence={intelligence}
-        onOpenPrices={() => setOverlay('prices')}
+        onOpenPrices={() => openOverlay('prices')}
       />
       <CommandDeck
         view={view}
         actions={actions}
         screenState={screenState}
         quote={quote}
-        onOpenPrices={() => setOverlay('prices')}
+        onOpenPrices={() => openOverlay('prices')}
       />
       <MobileNavigation
         active={screenState.screen}
-        onOpenMore={() => setOverlay('more')}
+        onOpenMore={() => openOverlay('more')}
       />
       {overlay === 'more' ? (
         <MoreDrawer
           open
           view={view}
           actions={actions}
-          onClose={() => setOverlay(null)}
-          onOpenCaptainsLog={() => setOverlay('captains-log')}
-          onOpenPrices={() => setOverlay('prices')}
-          onOpenShortcuts={() => setOverlay('shortcuts')}
+          onClose={closeOverlay}
+          onOpenCaptainsLog={() => openOverlay('captains-log')}
+          onOpenPrices={() => openOverlay('prices')}
+          onOpenShortcuts={() => openOverlay('shortcuts')}
         />
       ) : null}
       {overlay === 'captains-log' ? (
         <CaptainsLogDrawer
           intelligence={intelligence}
-          onClose={() => setOverlay(null)}
-          onOpenPrices={() => setOverlay('prices')}
+          onClose={closeOverlay}
+          onOpenPrices={() => openOverlay('prices')}
         />
       ) : null}
       {overlay === 'prices' ? (
-        <PricesModal view={view} onClose={() => setOverlay(null)} />
+        <PricesModal view={view} onClose={closeOverlay} />
       ) : null}
       {overlay === 'shortcuts' ? (
-        <KeyboardShortcutsModal onClose={() => setOverlay(null)} />
+        <KeyboardShortcutsModal onClose={closeOverlay} />
       ) : null}
     </div>
   );

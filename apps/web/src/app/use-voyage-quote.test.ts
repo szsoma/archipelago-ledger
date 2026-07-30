@@ -67,15 +67,31 @@ describe('useVoyageQuote', () => {
       .mockImplementationOnce(() => new Promise<VoyageQuote>(() => {}));
     const actions = createActions(quoteVoyage);
     const view = toGameView(createWorld(42));
+    const selectionRenders: {
+      selectedPortId: PortId | null;
+      quote: VoyageQuote | null;
+      quoteError: string | null;
+    }[] = [];
     const { result, rerender } = renderHook(
-      ({ selectedPortId }: { selectedPortId: PortId | null }) =>
-        useVoyageQuote(view, actions, selectedPortId),
+      ({ selectedPortId }: { selectedPortId: PortId | null }) => {
+        const current = useVoyageQuote(view, actions, selectedPortId);
+        selectionRenders.push({ selectedPortId, ...current });
+        return current;
+      },
       { initialProps: { selectedPortId: 'bellwater' as PortId | null } },
     );
     await waitFor(() => expect(result.current.quote).toEqual(nassauQuote));
 
+    const selectionChangeRenderStart = selectionRenders.length;
     rerender({ selectedPortId: 'coral-reach' });
 
+    expect(
+      selectionRenders.slice(selectionChangeRenderStart),
+    ).not.toContainEqual({
+      selectedPortId: 'coral-reach',
+      quote: nassauQuote,
+      quoteError: null,
+    });
     expect(result.current.quote).toBeNull();
     expect(result.current.quoteError).toBeNull();
   });

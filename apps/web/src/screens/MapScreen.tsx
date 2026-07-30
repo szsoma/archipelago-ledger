@@ -80,6 +80,10 @@ export function MapScreen({
   }
 
   const currentPortId = view.location.portId;
+  const activeQuote =
+    quote && selectedPortId === quote.to && currentPortId === quote.from
+      ? quote
+      : null;
   const destinations = ROUTES.flatMap((route) => {
     if (route.from === currentPortId) return [route.to];
     if (route.to === currentPortId) return [route.from];
@@ -126,13 +130,13 @@ export function MapScreen({
           <p role="alert">{mapError ?? quoteError}</p>
         ) : null}
         {actionError ? <p role="alert">{actionError}</p> : null}
-        {quote ? (
+        {activeQuote ? (
           <div className="mt-4 border-l-[0.375rem] border-coral bg-parchment p-3 font-semibold text-ink shadow-[0_4px_0_rgb(0_0_0_/_0.35)]">
             <p>
-              {formatVoyageDuration(quote.hours)} · {quote.cost} Réal ·{' '}
-              {quote.risk} risk
+              {formatVoyageDuration(activeQuote.hours)} · {activeQuote.cost}{' '}
+              Réal · {activeQuote.risk} risk
             </p>
-            {quote.discoversPort ? (
+            {activeQuote.discoversPort ? (
               <p>This voyage discovers a new port.</p>
             ) : null}
             <button
@@ -141,7 +145,7 @@ export function MapScreen({
               onClick={() =>
                 void runCommand({
                   type: 'DEPART',
-                  destination: quote.to,
+                  destination: activeQuote.to,
                 })
               }
             >

@@ -82,4 +82,56 @@ describe('MapScreen', () => {
     expect(onSelectPort).toHaveBeenCalledWith('bellwater');
     expect(quoteVoyage).not.toHaveBeenCalled();
   });
+
+  it.each([
+    {
+      name: 'selected destination',
+      quote: {
+        routeId: 'azurehaven-coral-reach',
+        from: 'azurehaven',
+        to: 'coral-reach',
+        hours: 12,
+        cost: 3,
+        risk: 'low',
+        discoversPort: true,
+      } as const,
+    },
+    {
+      name: 'current docked origin',
+      quote: {
+        routeId: 'bellwater-azurehaven',
+        from: 'bellwater',
+        to: 'bellwater',
+        hours: 18,
+        cost: 3,
+        risk: 'low',
+        discoversPort: false,
+      } as const,
+    },
+  ])('hides a controlled quote stale for the $name', ({ quote }) => {
+    const command = vi.fn();
+
+    render(
+      <MapScreen
+        view={toGameView(createWorld(42))}
+        selectedPortId="bellwater"
+        quote={quote}
+        quoteError={null}
+        onSelectPort={vi.fn()}
+        actions={{
+          command,
+          quoteTrade: vi.fn(),
+          quoteVoyage: vi.fn(),
+          exportBackup: vi.fn(),
+          importBackup: vi.fn(),
+          startNewGame: vi.fn(),
+        }}
+      />,
+    );
+
+    expect(
+      screen.queryByRole('button', { name: 'Depart' }),
+    ).not.toBeInTheDocument();
+    expect(command).not.toHaveBeenCalled();
+  });
 });

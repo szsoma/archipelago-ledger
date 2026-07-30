@@ -179,6 +179,41 @@ describe('App shell', () => {
     ).toBeVisible();
   });
 
+  it('returns focus to More after directly closing its drawer', async () => {
+    const user = userEvent.setup();
+    renderApp();
+    const moreButton = screen.getByRole('button', { name: 'More' });
+
+    await user.click(moreButton);
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Close',
+      }),
+    );
+
+    await waitFor(() => expect(moreButton).toHaveFocus());
+  });
+
+  it("preserves the More opener through Captain's Log before restoring focus", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    const moreButton = screen.getByRole('button', { name: 'More' });
+
+    await user.click(moreButton);
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: "Captain's Log",
+      }),
+    );
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Close',
+      }),
+    );
+
+    await waitFor(() => expect(moreButton).toHaveFocus());
+  });
+
   it("opens and closes the Captain's Log drawer", async () => {
     const user = userEvent.setup();
     renderApp();
@@ -195,6 +230,36 @@ describe('App shell', () => {
     expect(
       screen.queryByRole('heading', { level: 2, name: "Captain's Log" }),
     ).not.toBeInTheDocument();
+  });
+
+  it('opens the sixth Shipyard workspace from More', async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(screen.getByRole('button', { name: 'More' }));
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('link', {
+        name: 'Shipyard',
+      }),
+    );
+
+    expect(new URLSearchParams(window.location.search).get('screen')).toBe(
+      'shipyard',
+    );
+    expect(screen.getByRole('heading', { name: 'Shipyard' })).toBeVisible();
+  });
+
+  it('restores the browser-selected workspace on popstate', () => {
+    window.history.replaceState(null, '', '/?screen=fleet');
+    renderApp();
+    expect(screen.getByRole('heading', { name: 'Fleet' })).toBeVisible();
+
+    act(() => {
+      window.history.replaceState(null, '', '/?screen=map');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+
+    expect(screen.getByRole('heading', { name: 'Regional map' })).toBeVisible();
   });
 
   it('opens and closes market Prices', async () => {
