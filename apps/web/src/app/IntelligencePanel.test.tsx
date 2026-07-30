@@ -77,6 +77,42 @@ describe('IntelligencePanel', () => {
     }
     expect(within(panel).getByText('+3')).toBeVisible();
     expect(within(panel).getByText('-4')).toBeVisible();
+    const marketTable = within(panel).getByRole('table', {
+      name: 'Market comparison for Nassau',
+    });
+    expect(
+      within(marketTable).getByRole('columnheader', {
+        name: 'Sell vs current',
+      }),
+    ).toBeVisible();
+  });
+
+  it('labels the deadline hour as due now and only negative time as overdue', () => {
+    const boundaryIntelligence: CommandIntelligence = {
+      ...intelligence,
+      deadlines: [
+        {
+          ...intelligence.deadlines[0]!,
+          contractId: 'due-now',
+          hoursRemaining: 0,
+        },
+        {
+          ...intelligence.deadlines[0]!,
+          contractId: 'overdue',
+          hoursRemaining: -1,
+        },
+      ],
+    };
+
+    render(
+      <IntelligencePanel
+        intelligence={boundaryIntelligence}
+        onOpenPrices={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText(/due now/)).toBeVisible();
+    expect(screen.getByText(/overdue/)).toBeVisible();
   });
 
   it('shows recent events newest first and opens Prices', async () => {
@@ -121,5 +157,21 @@ describe('CaptainsLogDrawer', () => {
 
     await user.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('closes before opening Prices', async () => {
+    const user = userEvent.setup();
+    const calls: string[] = [];
+    render(
+      <CaptainsLogDrawer
+        intelligence={intelligence}
+        onClose={() => calls.push('close')}
+        onOpenPrices={() => calls.push('prices')}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Prices' }));
+
+    expect(calls).toEqual(['close', 'prices']);
   });
 });

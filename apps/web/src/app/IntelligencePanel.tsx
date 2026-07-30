@@ -5,6 +5,10 @@ function signedPrice(value: number): string {
   return value >= 0 ? `+${value}` : String(value);
 }
 
+function formatDeadlineRemaining(hours: number): string {
+  return hours === 0 ? 'due now' : formatHoursRemaining(hours);
+}
+
 export function IntelligencePanel({
   intelligence,
   onOpenPrices,
@@ -30,7 +34,7 @@ export function IntelligencePanel({
               <li key={deadline.contractId}>
                 <strong>{deadline.label}</strong> ·{' '}
                 {formatHour(deadline.deadlineHour)} (
-                {formatHoursRemaining(deadline.hoursRemaining)})
+                {formatDeadlineRemaining(deadline.hoursRemaining)})
               </li>
             ))}
           </ul>
@@ -51,6 +55,9 @@ export function IntelligencePanel({
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full border-collapse">
+              <caption className="sr-only">
+                Market comparison for {intelligence.market.portName}
+              </caption>
               <thead>
                 <tr>
                   <th scope="col" className="p-1 text-left">
@@ -63,7 +70,7 @@ export function IntelligencePanel({
                     Sell
                   </th>
                   <th scope="col" className="p-1 text-right">
-                    Difference
+                    Sell vs current
                   </th>
                 </tr>
               </thead>
