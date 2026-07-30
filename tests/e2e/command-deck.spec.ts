@@ -69,6 +69,7 @@ test('mobile command frame exposes drawers and 48px touch targets', async ({
         getComputedStyle(navigation).minHeight,
       ),
       verticalGap: navigationBounds.top - deckBounds.bottom,
+      viewportBottomGap: window.innerHeight - navigationBounds.bottom,
     };
   });
   expect(mobileFrameGeometry.baseNavigationHeight).not.toBe('');
@@ -77,6 +78,9 @@ test('mobile command frame exposes drawers and 48px touch targets', async ({
     mobileFrameGeometry.navigationMinHeight,
   );
   expect(Math.abs(mobileFrameGeometry.verticalGap)).toBeLessThanOrEqual(1);
+  expect(Math.abs(mobileFrameGeometry.viewportBottomGap)).toBeLessThanOrEqual(
+    1,
+  );
 
   await mobilePrimary.getByRole('button', { name: 'More' }).click();
   const moreDrawer = page.getByRole('dialog');

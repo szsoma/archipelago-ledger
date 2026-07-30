@@ -91,7 +91,7 @@ export function CommandDeckShell({
   }, [overlay]);
 
   return (
-    <div className="command-shell grid min-h-dvh grid-cols-1 grid-rows-[auto_1fr_auto] pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:grid-cols-[11rem_minmax(0,1fr)_20rem] lg:grid-rows-[auto_minmax(0,1fr)_auto] lg:pb-0">
+    <div className="command-shell grid min-h-dvh grid-cols-1 grid-rows-[auto_1fr_auto] lg:grid-cols-[11rem_minmax(0,1fr)_20rem] lg:grid-rows-[auto_minmax(0,1fr)_auto]">
       <a
         href="#game-workspace"
         className="sr-only z-100 focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:bg-parchment focus:p-3 focus:text-ink"
