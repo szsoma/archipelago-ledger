@@ -7,10 +7,12 @@ import type {
   VoyageQuote,
   WorldState,
 } from '@archipelago/simulation';
-import { exportLatestBackup, importBackup } from '../persistence/backup';
-import type { HybridSaveRepository } from '../persistence/cloud-save-repository';
-import { createHybridSaveRepository } from '../persistence/cloud-save-repository';
-import type { SaveRepository } from '../persistence/save-repository';
+import type { UserIdentity } from '../auth/auth-types';
+import { exportSnapshotBackup, parseBackup } from '../persistence/backup';
+import type { RecoveryRecord } from '../persistence/save-identity';
+import { SaveRepository } from '../persistence/save-repository';
+import type { SyncState } from '../persistence/save-sync-coordinator';
+import { SaveSyncCoordinator } from '../persistence/save-sync-coordinator';
 import type { SimulationClient } from './simulation-client';
 
 export const randomSeed = (): number =>
@@ -18,47 +20,95 @@ export const randomSeed = (): number =>
 
 export class GameController {
   private initialization: Promise<void> | null = null;
-  private readonly saves: HybridSaveRepository;
+  private readonly sync: SaveSyncCoordinator;
+  private readonly local: SaveRepository;
 
   constructor(
     private readonly client: SimulationClient,
-    localSaves: SaveRepository,
+    local: SaveRepository,
+    sync: SaveSyncCoordinator,
   ) {
-    this.saves = createHybridSaveRepository(localSaves);
+    this.local = local;
+    this.sync = sync;
   }
 
   getView = (): GameView | null => this.client.getView();
   subscribe = (listener: () => void): (() => void) =>
     this.client.subscribe(listener);
 
-  initialize(seed = 1): Promise<void> {
-    this.initialization ??= this.initializeOnce(seed);
+  getSyncState = (): SyncState => this.sync.getState();
+  subscribeSync = (listener: () => void): (() => void) =>
+    this.sync.subscribe(listener);
+
+  initialize(identity: UserIdentity | null, seed = 1): Promise<void> {
+    this.initialization ??= this.initializeOnce(identity, seed);
     return this.initialization;
   }
 
-  private async initializeOnce(seed: number): Promise<void> {
-    const snapshot = await this.saves.loadLatest();
-    await this.client.initialize(seed, snapshot);
-    if (snapshot === null) {
+  private async initializeOnce(
+    identity: UserIdentity | null,
+    seed: number,
+  ): Promise<void> {
+    const active = await this.sync.activate(identity);
+    await this.client.initialize(seed, active.snapshot);
+    if (active.snapshot === null) {
       const stable = await this.client.snapshot();
-      await this.saves.persist(stable);
+      await this.local.persist(this.sync.getActiveCampaign(), stable);
+      this.sync.enqueue(stable);
     }
   }
 
   async command(command: GameCommand): Promise<void> {
     await this.client.command(command);
     const snapshot = await this.client.snapshot();
-    await this.saves.persist(snapshot);
-    await this.syncCloudSafe(snapshot);
+    await this.local.persist(this.sync.getActiveCampaign(), snapshot);
+    this.sync.enqueue(snapshot);
   }
 
-  async startNewGame(seed = randomSeed()): Promise<void> {
-    await this.saves.clearAll();
-    await this.saves.clearCloud();
-    await this.client.initialize(seed, null);
-    const snapshot = await this.client.snapshot();
-    await this.saves.persist(snapshot);
-    await this.syncCloudSafe(snapshot);
+  async switchIdentity(identity: UserIdentity | null): Promise<void> {
+    this.initialization = null;
+    const active = await this.sync.activate(identity);
+    const seed = active.snapshot?.seed ?? 1;
+    await this.client.initialize(seed, active.snapshot);
+    if (active.snapshot === null) {
+      const stable = await this.client.snapshot();
+      this.sync.enqueue(stable);
+    }
+  }
+
+  retrySync(): Promise<void> {
+    return this.sync.retry();
+  }
+
+  async resolveSaveConflict(choice: 'local' | 'cloud'): Promise<void> {
+    const snapshot = await this.sync.resolveConflict(choice);
+    await this.client.initialize(snapshot.seed, snapshot);
+  }
+
+  async prepareSignOut(): Promise<'ready' | 'unsynced'> {
+    const unsynced = await this.sync.hasUnsyncedChanges();
+    return unsynced ? 'unsynced' : 'ready';
+  }
+
+  listRecoveries(): Promise<RecoveryRecord[]> {
+    return this.sync.listRecoveries();
+  }
+
+  exportRecovery(id: string): Promise<Blob> {
+    return this.sync.getRecovery(id).then((recovery) => {
+      if (!recovery) throw new Error('Recovery save not found');
+      return exportSnapshotBackup(recovery.snapshot);
+    });
+  }
+
+  restoreRecovery(id: string): Promise<void> {
+    return this.sync.restoreRecovery(id).then(async (snapshot) => {
+      await this.client.initialize(snapshot.seed, snapshot);
+    });
+  }
+
+  deleteRecovery(id: string): Promise<void> {
+    return this.sync.deleteRecovery(id);
   }
 
   quoteTrade(intent: TradeIntent): Promise<TradeQuote> {
@@ -69,25 +119,28 @@ export class GameController {
     return this.client.quoteVoyage(destination);
   }
 
-  exportBackup(): Promise<Blob> {
-    return exportLatestBackup(this.saves);
+  async exportBackup(): Promise<Blob> {
+    const campaign = this.sync.getActiveCampaign();
+    // We need SaveRepository for the export but it's internal to the sync
+    // Instead, we export the current world state snapshot
+    const snapshot = await this.client.snapshot();
+    return exportSnapshotBackup(snapshot);
   }
 
   async importBackup(blob: Blob): Promise<void> {
-    const snapshot = await importBackup(blob, this.saves);
+    const snapshot = await parseBackup(blob);
+    await this.sync.replaceWithImported(snapshot);
     await this.client.initialize(snapshot.seed, snapshot);
-    await this.syncCloudSafe(snapshot);
   }
 
-  private async syncCloudSafe(snapshot: WorldState): Promise<void> {
-    try {
-      await this.saves.syncToCloud(snapshot);
-    } catch {
-      /* Offline or unauthenticated users fall back to local saves. */
-    }
+  async startNewGame(seed = randomSeed()): Promise<void> {
+    await this.client.initialize(seed, null);
+    const snapshot = await this.client.snapshot();
+    await this.sync.startNewCampaign(snapshot);
   }
 
   destroy(): void {
+    this.sync.dispose();
     this.client.destroy();
   }
 }

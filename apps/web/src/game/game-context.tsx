@@ -15,6 +15,10 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
+import type { UserIdentity } from '../auth/auth-types';
+import { useAuth } from '../auth/AuthProvider';
+import type { RecoveryRecord } from '../persistence/save-identity';
+import type { SyncState } from '../persistence/save-sync-coordinator';
 import type { GameController } from './game-controller';
 
 export interface GameActions {
@@ -26,11 +30,23 @@ export interface GameActions {
   startNewGame(): Promise<void>;
 }
 
+export interface SaveActions {
+  retrySync(): Promise<void>;
+  resolveSaveConflict(choice: 'local' | 'cloud'): Promise<void>;
+  prepareSignOut(): Promise<'ready' | 'unsynced'>;
+  listRecoveries(): Promise<RecoveryRecord[]>;
+  restoreRecovery(id: string): Promise<void>;
+  deleteRecovery(id: string): Promise<void>;
+  exportRecovery(id: string): Promise<Blob>;
+}
+
 interface GameContextValue {
   status: 'loading' | 'ready' | 'error';
   error: string | null;
   view: GameView | null;
   actions: GameActions;
+  syncState: SyncState;
+  saveActions: SaveActions;
 }
 
 const GameContext = createContext<GameContextValue | null>(null);
@@ -44,16 +60,29 @@ export function GameProvider({
 }) {
   const [status, setStatus] = useState<GameContextValue['status']>('loading');
   const [error, setError] = useState<string | null>(null);
+  const { state: authState } = useAuth();
+
   const view = useSyncExternalStore(
     controller.subscribe,
     controller.getView,
     controller.getView,
   );
 
+  const syncState = useSyncExternalStore(
+    controller.subscribeSync,
+    controller.getSyncState,
+    controller.getSyncState,
+  );
+
   useEffect(() => {
     let active = true;
+    let identity: UserIdentity | null = null;
+    if (authState.status === 'authenticated') {
+      identity = authState.identity;
+    }
+
     void controller
-      .initialize()
+      .initialize(identity)
       .then(() => {
         if (active) setStatus('ready');
       })
@@ -66,6 +95,24 @@ export function GameProvider({
       active = false;
     };
   }, [controller]);
+
+  useEffect(() => {
+    let identity: UserIdentity | null = null;
+    if (authState.status === 'authenticated') {
+      identity = authState.identity;
+    }
+
+    if (authState.status !== 'initializing' && status === 'ready') {
+      setStatus('loading');
+      void controller
+        .switchIdentity(identity)
+        .then(() => setStatus('ready'))
+        .catch((reason: unknown) => {
+          setError(reason instanceof Error ? reason.message : 'Identity switch failed');
+          setStatus('ready');
+        });
+    }
+  }, [authState.status]);
 
   const actions = useMemo<GameActions>(
     () => ({
@@ -99,8 +146,24 @@ export function GameProvider({
     [controller],
   );
 
+  const saveActions = useMemo<SaveActions>(
+    () => ({
+      retrySync: () => controller.retrySync(),
+      resolveSaveConflict: (choice) =>
+        controller.resolveSaveConflict(choice),
+      prepareSignOut: () => controller.prepareSignOut(),
+      listRecoveries: () => controller.listRecoveries(),
+      restoreRecovery: (id) => controller.restoreRecovery(id),
+      deleteRecovery: (id) => controller.deleteRecovery(id),
+      exportRecovery: (id) => controller.exportRecovery(id),
+    }),
+    [controller],
+  );
+
   return (
-    <GameContext.Provider value={{ status, error, view, actions }}>
+    <GameContext.Provider
+      value={{ status, error, view, actions, syncState, saveActions }}
+    >
       {children}
     </GameContext.Provider>
   );

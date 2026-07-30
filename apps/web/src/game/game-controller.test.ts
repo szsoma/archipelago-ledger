@@ -4,6 +4,9 @@ import { createWorld } from '@archipelago/simulation';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createGameDatabase, type GameDatabase } from '../persistence/database';
 import { SaveRepository } from '../persistence/save-repository';
+import { SaveSyncCoordinator } from '../persistence/save-sync-coordinator';
+import { BrowserConnectivity } from '../persistence/connectivity';
+import { RemoteSaveRepository } from '../persistence/remote-save-repository';
 import { GameController, randomSeed } from './game-controller';
 import type { SimulationClient } from './simulation-client';
 
@@ -31,11 +34,19 @@ function fakeClient() {
   return { client, initialize };
 }
 
+function createSync(database: GameDatabase) {
+  const local = new SaveRepository(database);
+  const connectivity = { isOnline: () => true, subscribe: () => vi.fn() } as BrowserConnectivity;
+  const remote = { fetchPrimary: () => Promise.resolve(null), upsertPrimary: vi.fn(), deletePrimary: vi.fn() } as unknown as RemoteSaveRepository;
+  return new SaveSyncCoordinator(local, remote, connectivity);
+}
+
 describe('GameController.startNewGame', () => {
   it('defaults to a random seed and honors an explicit one', async () => {
     database = createGameDatabase(`seed-test-${crypto.randomUUID()}`);
     const { client, initialize } = fakeClient();
-    const controller = new GameController(client, new SaveRepository(database));
+    const sync = createSync(database);
+    const controller = new GameController(client, new SaveRepository(database), sync);
 
     let generated = 100;
     vi.spyOn(crypto, 'getRandomValues').mockImplementation((array) => {
@@ -44,13 +55,15 @@ describe('GameController.startNewGame', () => {
       return array;
     });
 
+    await controller.initialize(null, 1);
+
     await controller.startNewGame();
     await controller.startNewGame();
     await controller.startNewGame(7);
 
-    expect(initialize).toHaveBeenNthCalledWith(1, 101, null);
-    expect(initialize).toHaveBeenNthCalledWith(2, 102, null);
-    expect(initialize).toHaveBeenNthCalledWith(3, 7, null);
+    expect(initialize).toHaveBeenNthCalledWith(2, 101, null);
+    expect(initialize).toHaveBeenNthCalledWith(3, 102, null);
+    expect(initialize).toHaveBeenNthCalledWith(4, 7, null);
   });
 });
 

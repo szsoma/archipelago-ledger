@@ -1,18 +1,32 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
+import { AuthProvider } from './auth/AuthProvider';
+import { SupabaseAuthGateway, supabase } from './auth/supabase-auth-gateway';
 import { GameController } from './game/game-controller';
 import { GameProvider, useGame } from './game/game-context';
 import { createBrowserSimulationClient } from './game/simulation-client';
+import { BrowserConnectivity } from './persistence/connectivity';
 import { createGameDatabase } from './persistence/database';
+import { RemoteSaveRepository } from './persistence/remote-save-repository';
 import { SaveRepository } from './persistence/save-repository';
+import { SaveSyncCoordinator } from './persistence/save-sync-coordinator';
 import './styles/index.css';
 import './pwa';
 
 const database = createGameDatabase();
+const localSaves = new SaveRepository(database);
+const authGateway = new SupabaseAuthGateway(supabase);
+const remoteSaves = new RemoteSaveRepository(supabase);
+const sync = new SaveSyncCoordinator(
+  localSaves,
+  remoteSaves,
+  new BrowserConnectivity(),
+);
 const controller = new GameController(
   createBrowserSimulationClient(),
-  new SaveRepository(database),
+  localSaves,
+  sync,
 );
 window.addEventListener('pagehide', () => controller.destroy(), {
   once: true,
@@ -81,8 +95,10 @@ if (!root) throw new Error('Missing #root application element');
 
 createRoot(root).render(
   <StrictMode>
-    <GameProvider controller={controller}>
-      <GameRoot />
-    </GameProvider>
+    <AuthProvider gateway={authGateway}>
+      <GameProvider controller={controller}>
+        <GameRoot />
+      </GameProvider>
+    </AuthProvider>
   </StrictMode>,
 );
