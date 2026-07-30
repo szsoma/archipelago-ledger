@@ -1,4 +1,23 @@
+import { createHash } from 'node:crypto';
+import { createWorld } from '@archipelago/simulation';
 import { expect, test } from '@playwright/test';
+
+function createZeroMoneyBackup(): Buffer {
+  const snapshot = createWorld(42);
+  snapshot.player.money = 0;
+  const checksum = createHash('sha256')
+    .update(JSON.stringify(snapshot))
+    .digest('hex');
+
+  return Buffer.from(
+    JSON.stringify({
+      format: 'archipelago-ledger-backup',
+      version: 1,
+      checksum,
+      snapshot,
+    }),
+  );
+}
 
 test('desktop command frame exposes every command region', async ({
   page,
@@ -191,5 +210,60 @@ test('restores the selected map port from the URL', async ({
     await expect(
       page.getByRole('heading', { name: 'Market comparison: Tortuga' }),
     ).toBeVisible();
+  }
+});
+
+test('keeps a rejected sailing command visible inside the command deck', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/?screen=map');
+  await page.getByRole('button', { name: 'Captain profile: Guest' }).click();
+  await page.getByRole('dialog').getByLabel('Import a backup').setInputFiles({
+    name: 'zero-money-backup.json',
+    mimeType: 'application/json',
+    buffer: createZeroMoneyBackup(),
+  });
+  await expect(page.getByLabel('0 Réal')).toBeVisible();
+
+  await page
+    .getByRole('button', { name: 'Plot route to Nassau', exact: true })
+    .click();
+  await page.getByRole('button', { name: 'Sail to Nassau' }).click();
+
+  const deck = page.getByRole('navigation', { name: 'Context commands' });
+  const alert = deck.getByRole('alert');
+  await expect(alert).toContainText('cannot afford the voyage');
+  await expect(alert).toBeVisible();
+
+  const [alertBounds, deckBounds] = await Promise.all([
+    alert.boundingBox(),
+    deck.boundingBox(),
+  ]);
+  expect(alertBounds).not.toBeNull();
+  expect(deckBounds).not.toBeNull();
+  if (!alertBounds || !deckBounds) {
+    throw new Error('Expected visible command alert geometry');
+  }
+
+  expect(alertBounds.x).toBeGreaterThanOrEqual(deckBounds.x);
+  expect(alertBounds.y).toBeGreaterThanOrEqual(deckBounds.y);
+  expect(alertBounds.x + alertBounds.width).toBeLessThanOrEqual(
+    deckBounds.x + deckBounds.width,
+  );
+  expect(alertBounds.y + alertBounds.height).toBeLessThanOrEqual(
+    deckBounds.y + deckBounds.height,
+  );
+
+  if (testInfo.project.name === 'mobile') {
+    const viewport = page.viewportSize();
+    if (!viewport) throw new Error('Expected a mobile viewport');
+    expect(alertBounds.x).toBeGreaterThanOrEqual(0);
+    expect(alertBounds.y).toBeGreaterThanOrEqual(0);
+    expect(alertBounds.x + alertBounds.width).toBeLessThanOrEqual(
+      viewport.width,
+    );
+    expect(alertBounds.y + alertBounds.height).toBeLessThanOrEqual(
+      viewport.height,
+    );
   }
 });

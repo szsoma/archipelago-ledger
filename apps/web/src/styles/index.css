@@ -410,6 +410,14 @@ dialog::backdrop {
   flex: 0 0 auto;
 }
 
+.command-deck > [role='alert'] {
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 .command-mobile-navigation {
   grid-area: mobile-nav;
   position: sticky;

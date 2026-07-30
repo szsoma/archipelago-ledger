@@ -237,11 +237,9 @@ describe('CommandDeck', () => {
     }
 
     await user.click(screen.getByRole('button', { name: 'Sail to Nassau' }));
-    await waitFor(() =>
-      expect(screen.getByRole('alert')).toHaveTextContent(
-        'Harbor master refused departure',
-      ),
-    );
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Harbor master refused departure');
+    expect(deck).toContainElement(alert);
   });
 
   it('hides an old command error after the command context changes', async () => {

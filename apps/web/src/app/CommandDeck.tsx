@@ -226,13 +226,11 @@ export function CommandDeck({
   }
 
   return (
-    <>
-      <nav className="command-deck" aria-label="Context commands">
-        {commands}
-      </nav>
+    <nav className="command-deck" aria-label="Context commands">
       {actionError && errorContext === commandContext ? (
         <p role="alert">{actionError}</p>
       ) : null}
-    </>
+      {commands}
+    </nav>
   );
 }
