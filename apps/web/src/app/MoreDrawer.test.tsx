@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '../test/setup';
 import { createWorld, depart, toGameView } from '@archipelago/simulation';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GameActions } from '../game/game-context';
@@ -109,6 +109,38 @@ describe('MoreDrawer', () => {
         destination,
       );
     }
+  });
+
+  it('preserves native behavior for modified and non-primary link clicks', () => {
+    const onClose = vi.fn();
+    const defaultPreventedAtDocument: boolean[] = [];
+    const preventDocumentNavigation = (event: Event) => {
+      defaultPreventedAtDocument.push(event.defaultPrevented);
+      event.preventDefault();
+    };
+    render(
+      <MoreDrawer
+        open
+        view={toGameView(createWorld(42))}
+        actions={actions}
+        onClose={onClose}
+        onOpenCaptainsLog={vi.fn()}
+        onOpenPrices={vi.fn()}
+        onOpenShortcuts={vi.fn()}
+      />,
+    );
+    const link = screen.getByRole('link', { name: 'Contracts' });
+    const initialLocation = window.location.href;
+    document.addEventListener('click', preventDocumentNavigation);
+
+    fireEvent.click(link, { button: 0, ctrlKey: true });
+    fireEvent.click(link, { button: 0, metaKey: true });
+    fireEvent.click(link, { button: 1 });
+
+    document.removeEventListener('click', preventDocumentNavigation);
+    expect(defaultPreventedAtDocument).toEqual([false, false, false]);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(window.location.href).toBe(initialLocation);
   });
 
   it('hides Shipyard at sea', () => {
