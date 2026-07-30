@@ -22,6 +22,11 @@ export default defineConfig({
       name: 'desktop',
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      name: 'accounts-local',
+      testMatch: /accounts\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
   ],
   webServer: {
     command: 'pnpm --filter @archipelago/web preview --host 127.0.0.1',

@@ -70,6 +70,12 @@ test('a corrupt newest revision does not replace the prior valid save', async ({
   expect(
     corruptedLatest.every((record) => record.checksum === '0'.repeat(64)),
   ).toBe(true);
+  for (const record of corruptedRecords) {
+    expect(record).toHaveProperty('ownerId');
+    expect(record).toHaveProperty('saveId');
+    expect(typeof record.ownerId).toBe('string');
+    expect(typeof record.saveId).toBe('string');
+  }
 
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Ledger' })).toBeVisible();
