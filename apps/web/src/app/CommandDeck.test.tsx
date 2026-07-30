@@ -6,7 +6,7 @@ import {
   quoteVoyage,
   toGameView,
 } from '@archipelago/simulation';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GameActions } from '../game/game-context';
@@ -102,6 +102,56 @@ describe('CommandDeck', () => {
     });
   });
 
+  it('submits a rapid pair of sail clicks once and re-enables after settlement', async () => {
+    let settleCommand: (() => void) | undefined;
+    command.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          settleCommand = resolve;
+        }),
+    );
+    renderDeck(
+      { screen: 'map', selectedPortId: 'bellwater' },
+      { quote: nassauQuote },
+    );
+    const sailButton = screen.getByRole('button', {
+      name: 'Sail to Nassau',
+    });
+
+    act(() => {
+      sailButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      sailButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+
+    expect(command).toHaveBeenCalledOnce();
+    expect(sailButton).toBeDisabled();
+    expect(sailButton).toHaveAttribute('aria-busy', 'true');
+    expect(sailButton).toHaveTextContent('Sailing…');
+
+    const settle = settleCommand;
+    if (!settle) throw new Error('Command promise was not created');
+    await act(async () => {
+      settle();
+      await Promise.resolve();
+    });
+
+    await waitFor(() => expect(sailButton).toBeEnabled());
+    expect(sailButton).toHaveAttribute('aria-busy', 'false');
+    expect(sailButton).toHaveTextContent('Sail to Nassau');
+  });
+
+  it('does not offer sailing for a quote from a different current port', () => {
+    renderDeck(
+      { screen: 'map', selectedPortId: 'bellwater' },
+      { quote: { ...nassauQuote, from: 'coral-reach' } },
+    );
+
+    expect(
+      screen.queryByRole('button', { name: 'Sail to Nassau' }),
+    ).not.toBeInTheDocument();
+    expect(commandNames()).toEqual(['Current port', 'Contracts', 'Fleet']);
+  });
+
   it('opens prices from the quoted map commands', async () => {
     const user = userEvent.setup();
     renderDeck(
@@ -147,8 +197,8 @@ describe('CommandDeck', () => {
     const user = userEvent.setup();
     const atSeaView = toGameView(depart(createWorld(42), 'bellwater'));
     renderDeck(
-      { screen: 'map', selectedPortId: 'bellwater' },
-      { view: atSeaView },
+      { screen: 'ledger', selectedPortId: 'bellwater' },
+      { view: atSeaView, quote: nassauQuote },
     );
 
     expect(commandNames()).toEqual([
@@ -192,5 +242,29 @@ describe('CommandDeck', () => {
         'Harbor master refused departure',
       ),
     );
+  });
+
+  it('hides an old command error after the command context changes', async () => {
+    const user = userEvent.setup();
+    command.mockRejectedValueOnce(new Error('Harbor master refused departure'));
+    const { rerender } = renderDeck(
+      { screen: 'map', selectedPortId: 'bellwater' },
+      { quote: nassauQuote },
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Sail to Nassau' }));
+    await screen.findByRole('alert');
+
+    rerender(
+      <CommandDeck
+        view={dockedView}
+        actions={actions}
+        screenState={{ screen: 'contracts', selectedPortId: null }}
+        quote={null}
+        onOpenPrices={onOpenPrices}
+      />,
+    );
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
