@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import '../test/setup';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import { MobileNavigation, Navigation, NavigationRail } from './Navigation';
+import { MobileNavigation, NavigationRail } from './Navigation';
 
 it('separates desktop workspaces from mobile More commands', () => {
   render(
@@ -36,17 +36,4 @@ it('separates desktop workspaces from mobile More commands', () => {
   expect(
     within(mobile).queryByRole('link', { name: 'Contracts' }),
   ).not.toBeInTheDocument();
-});
-
-it('keeps the legacy button navigation available until shell migration', () => {
-  const onChange = vi.fn();
-  render(<Navigation active="journal" onChange={onChange} />);
-
-  const navigation = screen.getByRole('navigation', { name: 'Primary' });
-  expect(
-    within(navigation).getByRole('button', { name: 'Journal' }),
-  ).toHaveAttribute('aria-current', 'page');
-
-  fireEvent.click(within(navigation).getByRole('button', { name: 'Fleet' }));
-  expect(onChange).toHaveBeenCalledWith('fleet');
 });

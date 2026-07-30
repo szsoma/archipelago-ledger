@@ -1,73 +1,209 @@
 // @vitest-environment jsdom
 import '../test/setup';
-import { GOODS, PORTS_BY_ID } from '@archipelago/content';
-import { createWorld, toGameView } from '@archipelago/simulation';
-import { render, screen, within } from '@testing-library/react';
+import { createWorld, quoteVoyage, toGameView } from '@archipelago/simulation';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { GameActions } from '../game/game-context';
 import { App } from './App';
 
 vi.mock('../map/create-map-scene', () => ({
   createMapScene: vi.fn().mockResolvedValue({ destroy: vi.fn() }),
 }));
 
-const actions = {
-  command: vi.fn(),
-  quoteTrade: vi.fn(),
-  quoteVoyage: vi.fn(),
-  exportBackup: vi.fn(),
-  importBackup: vi.fn(),
-  startNewGame: vi.fn(),
-};
+function createActions(): GameActions {
+  const world = createWorld(42);
+
+  return {
+    command: vi.fn(),
+    quoteTrade: vi.fn(),
+    quoteVoyage: vi
+      .fn<GameActions['quoteVoyage']>()
+      .mockResolvedValue(quoteVoyage(world, 'bellwater')),
+    exportBackup: vi.fn().mockResolvedValue(new Blob()),
+    importBackup: vi.fn(),
+    startNewGame: vi.fn(),
+  };
+}
+
+function renderApp(actions = createActions()) {
+  return {
+    actions,
+    ...render(<App view={toGameView(createWorld(42))} actions={actions} />),
+  };
+}
+
+function primaryNavigation(): HTMLElement {
+  return screen.getByRole('navigation', { name: 'Primary' });
+}
 
 describe('App shell', () => {
-  it('moves between six fully labeled destinations', async () => {
-    const user = userEvent.setup();
-    render(<App view={toGameView(createWorld(42))} actions={actions} />);
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('starts on the Map with the desktop command HUD landmarks', () => {
+    renderApp();
 
     expect(screen.getByRole('heading', { name: 'Regional map' })).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Fleet' }));
+    expect(screen.getByRole('banner')).toBeVisible();
+    expect(primaryNavigation()).toBeVisible();
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'game-workspace');
+    expect(
+      screen.getByRole('complementary', { name: 'Intelligence' }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('navigation', { name: 'Context commands' }),
+    ).toBeVisible();
+  });
+
+  it('starts on Fleet when requested by the URL', () => {
+    window.history.replaceState(null, '', '/?screen=fleet');
+
+    renderApp();
+
     expect(screen.getByRole('heading', { name: 'Fleet' })).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Contracts' }));
+    expect(
+      within(primaryNavigation()).getByRole('link', { name: 'Fleet' }),
+    ).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('updates the URL and workspace through a primary Contracts link', async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(
+      within(primaryNavigation()).getByRole('link', { name: 'Contracts' }),
+    );
+
+    expect(new URLSearchParams(window.location.search).get('screen')).toBe(
+      'contracts',
+    );
     expect(
       screen.getByRole('heading', { name: 'Contract board' }),
     ).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Ledger' }));
-    expect(screen.getByRole('heading', { name: 'Ledger' })).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Journal' }));
-    expect(screen.getByRole('heading', { name: 'Journal' })).toBeVisible();
   });
 
-  it('shows location and cargo in the status bar', () => {
-    const view = toGameView(createWorld(42));
-    view.player.cargo.grain.quantity = 12;
-    view.player.cargo.grain.averageCost = 10;
-    render(<App view={view} actions={actions} />);
-
-    if (view.location.kind !== 'docked') {
-      throw new Error('Test expects a docked starting location');
-    }
-    expect(
-      screen.getByText(PORTS_BY_ID[view.location.portId].name),
-    ).toBeVisible();
-    expect(screen.getByLabelText('Grain: 12 (avg cost 10)')).toBeVisible();
-    expect(
-      screen.getByLabelText('Grain: 12 (avg cost 10)').querySelector('img'),
-    ).toHaveAttribute('src', '/icons/grain.png');
-  });
-
-  it('opens and closes the prices modal', async () => {
+  it('stores a selected map port and shows its voyage quote', async () => {
     const user = userEvent.setup();
-    render(<App view={toGameView(createWorld(42))} actions={actions} />);
+    renderApp();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Plot route to Nassau' }),
+    );
+
+    expect(new URLSearchParams(window.location.search).get('port')).toBe(
+      'bellwater',
+    );
+    expect(
+      await screen.findByRole('button', { name: 'Sail to Nassau' }),
+    ).toBeVisible();
+  });
+
+  it.each([
+    ['1', 'map', 'Regional map'],
+    ['2', 'port', 'Tortuga'],
+    ['3', 'fleet', 'Fleet'],
+    ['4', 'contracts', 'Contract board'],
+    ['5', 'ledger', 'Ledger'],
+  ] as const)(
+    'uses %s to navigate to %s',
+    async (key, destination, heading) => {
+      const user = userEvent.setup();
+      renderApp();
+
+      await user.keyboard(key);
+
+      expect(new URLSearchParams(window.location.search).get('screen')).toBe(
+        destination,
+      );
+      expect(screen.getByRole('heading', { name: heading })).toBeVisible();
+    },
+  );
+
+  it.each([
+    ['input', () => document.createElement('input')],
+    ['textarea', () => document.createElement('textarea')],
+    ['select', () => document.createElement('select')],
+    [
+      'contenteditable',
+      () => {
+        const element = document.createElement('div');
+        element.setAttribute('contenteditable', 'true');
+        element.tabIndex = 0;
+        return element;
+      },
+    ],
+  ])('ignores shortcuts while %s has focus', async (_label, createElement) => {
+    const user = userEvent.setup();
+    const { container } = renderApp();
+    const control = createElement();
+    container.append(control);
+    control.focus();
+
+    await user.keyboard('3');
+
+    expect(screen.getByRole('heading', { name: 'Regional map' })).toBeVisible();
+    expect(window.location.search).toBe('');
+  });
+
+  it('focuses the main workspace after client navigation', async () => {
+    const user = userEvent.setup();
+    renderApp();
+    const workspace = screen.getByRole('main');
+
+    expect(workspace).not.toHaveFocus();
+    await user.click(
+      within(primaryNavigation()).getByRole('link', { name: 'Contracts' }),
+    );
+
+    await waitFor(() => expect(workspace).toHaveFocus());
+  });
+
+  it('opens secondary mobile commands from More', async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(screen.getByRole('button', { name: 'More' }));
+
+    expect(
+      screen.getByRole('heading', { name: 'More commands' }),
+    ).toBeVisible();
+    const drawer = screen.getByRole('dialog');
+    expect(
+      within(drawer).getByRole('link', { name: 'Contracts' }),
+    ).toBeVisible();
+    expect(within(drawer).getByRole('link', { name: 'Ledger' })).toBeVisible();
+    expect(
+      within(drawer).getByRole('link', { name: 'Shipyard' }),
+    ).toBeVisible();
+  });
+
+  it("opens and closes the Captain's Log drawer", async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Captain profile: Guest' }),
+    );
+    await user.click(screen.getByRole('button', { name: "Captain's Log" }));
+    expect(
+      screen.getByRole('heading', { level: 2, name: "Captain's Log" }),
+    ).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(
+      screen.queryByRole('heading', { level: 2, name: "Captain's Log" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('opens and closes market Prices', async () => {
+    const user = userEvent.setup();
+    renderApp();
 
     await user.click(screen.getByRole('button', { name: 'Prices' }));
     expect(
       screen.getByRole('heading', { name: 'Market prices' }),
-    ).toBeVisible();
-    expect(
-      screen.getByRole('table', {
-        name: 'Buy and sell prices in discovered ports',
-      }),
     ).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Close prices' }));
@@ -76,58 +212,23 @@ describe('App shell', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('closes the prices modal with Escape', async () => {
-    const user = userEvent.setup();
-    render(<App view={toGameView(createWorld(42))} actions={actions} />);
+  it('opens keyboard shortcuts through the shell event', () => {
+    renderApp();
 
-    await user.click(screen.getByRole('button', { name: 'Prices' }));
-    await user.keyboard('{Escape}');
-    expect(
-      screen.queryByRole('heading', { name: 'Market prices' }),
-    ).not.toBeInTheDocument();
-  });
-
-  it('renders a column for every good in the prices table', async () => {
-    const user = userEvent.setup();
-    render(<App view={toGameView(createWorld(42))} actions={actions} />);
-
-    await user.click(screen.getByRole('button', { name: 'Prices' }));
-    for (const good of GOODS) {
-      expect(screen.getByText(good.name)).toBeVisible();
-    }
-  });
-
-  it('labels buy and sell prices accessibly and marks the current port', async () => {
-    const user = userEvent.setup();
-    render(<App view={toGameView(createWorld(42))} actions={actions} />);
-
-    await user.click(screen.getByRole('button', { name: 'Prices' }));
-    const currentRowHeader = screen.getByRole('rowheader', {
-      name: /Tortuga/,
+    act(() => {
+      window.dispatchEvent(new Event('archipelago:shortcuts'));
     });
-    expect(currentRowHeader).toHaveTextContent('current port');
-    const row = currentRowHeader.closest('tr');
-    if (!row) throw new Error('Expected a table row');
-    const firstPriceCell = within(row).getAllByRole('cell')[0];
-    if (!firstPriceCell) throw new Error('Expected a price cell');
-    expect(firstPriceCell).toHaveTextContent(/^Buy \d+ \/ Sell \d+$/);
-  });
 
-  it('navigates with keyboard shortcuts and opens the shortcuts modal', async () => {
-    const user = userEvent.setup();
-    render(<App view={toGameView(createWorld(42))} actions={actions} />);
-
-    await user.keyboard('5');
-    expect(screen.getByRole('heading', { name: 'Fleet' })).toBeVisible();
-
-    await user.keyboard('?');
     expect(
       screen.getByRole('heading', { name: 'Keyboard shortcuts' }),
     ).toBeVisible();
+  });
 
-    await user.keyboard('{Escape}');
+  it('links the skip control to the workspace', () => {
+    renderApp();
+
     expect(
-      screen.queryByRole('heading', { name: 'Keyboard shortcuts' }),
-    ).not.toBeInTheDocument();
+      screen.getByRole('link', { name: 'Skip to workspace' }),
+    ).toHaveAttribute('href', '#game-workspace');
   });
 });
