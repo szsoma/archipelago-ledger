@@ -1,15 +1,21 @@
 import { expect, test } from '@playwright/test';
 
-test('critical trade path works without pointer input', async ({ page }) => {
+test('critical trade path works without pointer input', async ({
+  page,
+}, testInfo) => {
   await page.goto('/');
   await expect(
     page.getByRole('heading', { name: 'Regional map' }),
   ).toBeVisible();
+  const primary = page.getByRole('navigation', {
+    name: testInfo.project.name === 'mobile' ? 'Mobile primary' : 'Primary',
+    exact: true,
+  });
   const touchTargets = await page
-    .locator('button:visible')
-    .evaluateAll((buttons) =>
-      buttons.map((button) => {
-        const bounds = button.getBoundingClientRect();
+    .locator('a:visible, button:visible, input:visible')
+    .evaluateAll((controls) =>
+      controls.map((control) => {
+        const bounds = control.getBoundingClientRect();
         return { width: bounds.width, height: bounds.height };
       }),
     );
@@ -18,9 +24,10 @@ test('critical trade path works without pointer input', async ({ page }) => {
     touchTargets.every(({ width, height }) => width >= 48 && height >= 48),
   ).toBe(true);
 
-  await page.getByRole('button', { name: 'Port', exact: true }).focus();
+  await primary.getByRole('link', { name: 'Port', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Tortuga' })).toBeVisible();
+  await expect(page.getByRole('main')).toBeFocused();
 
   await page.getByRole('button', { name: 'Buy Grain' }).focus();
   await page.keyboard.press('Enter');
@@ -36,9 +43,10 @@ test('critical trade path works without pointer input', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(dialog).toBeHidden();
 
-  const fleet = page.getByRole('button', { name: 'Fleet', exact: true });
+  const fleet = primary.getByRole('link', { name: 'Fleet', exact: true });
   await fleet.focus();
   await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
   await expect(page.getByText(/Grain: 1 at average \d+/)).toBeVisible({
     timeout: 5000,
   });

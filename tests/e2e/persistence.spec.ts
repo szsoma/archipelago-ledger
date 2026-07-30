@@ -2,12 +2,24 @@ import { expect, test } from '@playwright/test';
 
 test('a corrupt newest revision does not replace the prior valid save', async ({
   page,
-}) => {
+}, testInfo) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Port', exact: true }).click();
+  const primary = page.getByRole('navigation', {
+    name: testInfo.project.name === 'mobile' ? 'Mobile primary' : 'Primary',
+    exact: true,
+  });
+  await primary.getByRole('link', { name: 'Port', exact: true }).click();
   await page.getByRole('button', { name: 'Buy Grain' }).click();
   await page.getByRole('button', { name: 'Confirm purchase' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
+  await primary.getByRole('link', { name: 'Fleet', exact: true }).click();
+  await page
+    .getByRole('navigation', { name: 'Context commands' })
+    .getByRole('link', { name: 'Ledger', exact: true })
+    .click();
+  await expect(page).toHaveURL(/[?&]screen=ledger(?:&|$)/);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Ledger' })).toBeVisible();
 
   const corruptedRecords = await page.evaluate(async () => {
     const request = indexedDB.open('archipelago-ledger');
@@ -60,6 +72,7 @@ test('a corrupt newest revision does not replace the prior valid save', async ({
   ).toBe(true);
 
   await page.reload();
-  await expect(page.getByText('500 Réal')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ledger' })).toBeVisible();
+  await expect(page.getByText('Cash: 500 Réal')).toBeVisible();
   await expect(page.getByText('Save recovery needed')).toBeHidden();
 });
