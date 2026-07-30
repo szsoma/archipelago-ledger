@@ -118,7 +118,21 @@ test('mobile command frame exposes drawers and 48px touch targets', async ({
   await expect(captainsLog).toBeVisible();
   await captainsLog.click();
   await expect(
-    page.getByRole('heading', { name: "Captain's Log" }),
+    page.getByRole('heading', { level: 2, name: "Captain's Log" }),
+  ).toBeVisible();
+  const captainsLogDrawer = page.getByRole('dialog');
+  await expect(
+    captainsLogDrawer.getByRole('heading', { name: 'Objective' }),
+  ).toBeVisible();
+  await expect(
+    captainsLogDrawer.getByText('Build your trading company'),
+  ).toBeVisible();
+  const recentEvents = captainsLogDrawer.getByRole('region', {
+    name: "Captain's Log",
+  });
+  await expect(recentEvents).toBeVisible();
+  await expect(
+    recentEvents.getByText(/Wayfinder is ready in Tortuga/),
   ).toBeVisible();
 
   const touchTargets = await page

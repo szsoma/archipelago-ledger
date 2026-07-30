@@ -63,6 +63,7 @@ describe('IntelligencePanel', () => {
     );
 
     const panel = screen.getByLabelText('Intelligence');
+    expect(panel).not.toHaveClass('command-intelligence-panel--drawer');
     for (const heading of [
       'Objective',
       'Deadlines',
@@ -148,6 +149,9 @@ describe('CaptainsLogDrawer', () => {
     );
 
     const dialog = screen.getByRole('dialog', { name: "Captain's Log" });
+    expect(within(dialog).getByLabelText('Intelligence')).toHaveClass(
+      'command-intelligence-panel--drawer',
+    );
     expect(within(dialog).getByText(intelligence.objective)).toBeVisible();
     expect(
       within(dialog).getByRole('heading', {

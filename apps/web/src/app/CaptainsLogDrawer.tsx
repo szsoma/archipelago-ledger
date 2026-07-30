@@ -37,6 +37,7 @@ export function CaptainsLogDrawer({
       <IntelligencePanel
         intelligence={intelligence}
         onOpenPrices={closeThenOpenPrices}
+        presentation="drawer"
       />
     </Modal>
   );

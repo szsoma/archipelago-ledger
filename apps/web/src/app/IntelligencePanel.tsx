@@ -12,14 +12,18 @@ function formatDeadlineRemaining(hours: number): string {
 export function IntelligencePanel({
   intelligence,
   onOpenPrices,
+  presentation = 'rail',
 }: {
   intelligence: CommandIntelligence;
   onOpenPrices: () => void;
+  presentation?: 'rail' | 'drawer';
 }) {
   return (
     <aside
       aria-label="Intelligence"
-      className="command-intelligence-panel grid gap-4"
+      className={`command-intelligence-panel${
+        presentation === 'drawer' ? ' command-intelligence-panel--drawer' : ''
+      } grid gap-4`}
     >
       <section>
         <h3 className="text-parchment">Objective</h3>

@@ -379,6 +379,11 @@ dialog::backdrop {
   display: none;
 }
 
+.command-intelligence-panel.command-intelligence-panel--drawer {
+  grid-area: auto;
+  display: grid;
+}
+
 .command-deck {
   grid-area: deck;
   position: sticky;
