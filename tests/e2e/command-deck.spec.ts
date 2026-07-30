@@ -36,6 +36,7 @@ test('mobile command frame exposes drawers and 48px touch targets', async ({
     'Mobile frame acceptance belongs to the mobile project.',
   );
 
+  await page.setViewportSize({ width: 360, height: 480 });
   await page.goto('/?screen=fleet');
 
   const mobilePrimary = page.getByRole('navigation', {
@@ -48,39 +49,66 @@ test('mobile command frame exposes drawers and 48px touch targets', async ({
   ).toBeHidden();
   await expect(page.getByLabel('Intelligence')).toBeHidden();
 
-  const mobileFrameGeometry = await page.evaluate(() => {
-    const shell = document.querySelector<HTMLElement>('.command-shell');
-    const deck = document.querySelector<HTMLElement>('.command-deck');
-    const navigation = document.querySelector<HTMLElement>(
-      '.command-mobile-navigation',
-    );
-    if (!shell || !deck || !navigation) {
-      throw new Error('Expected the mobile command frame');
-    }
+  async function readMobileFrameGeometry() {
+    return page.evaluate(() => {
+      const shell = document.querySelector<HTMLElement>('.command-shell');
+      const deck = document.querySelector<HTMLElement>('.command-deck');
+      const navigation = document.querySelector<HTMLElement>(
+        '.command-mobile-navigation',
+      );
+      if (!shell || !deck || !navigation) {
+        throw new Error('Expected the mobile command frame');
+      }
 
-    const deckBounds = deck.getBoundingClientRect();
-    const navigationBounds = navigation.getBoundingClientRect();
+      const deckBounds = deck.getBoundingClientRect();
+      const navigationBounds = navigation.getBoundingClientRect();
+      return {
+        baseNavigationHeight: getComputedStyle(shell)
+          .getPropertyValue('--mobile-nav-base-height')
+          .trim(),
+        deckBottomOffset: Number.parseFloat(getComputedStyle(deck).bottom),
+        navigationHeight: navigationBounds.height,
+        navigationMinHeight: Number.parseFloat(
+          getComputedStyle(navigation).minHeight,
+        ),
+        verticalGap: navigationBounds.top - deckBounds.bottom,
+        viewportBottomGap: window.innerHeight - navigationBounds.bottom,
+      };
+    });
+  }
+
+  function expectMobileFrameGeometry(
+    geometry: Awaited<ReturnType<typeof readMobileFrameGeometry>>,
+  ): void {
+    expect(geometry.baseNavigationHeight).not.toBe('');
+    expect(geometry.navigationMinHeight).toBeGreaterThanOrEqual(48);
+    expect(geometry.navigationHeight).toBeGreaterThanOrEqual(
+      geometry.navigationMinHeight,
+    );
+    expect(
+      Math.abs(geometry.deckBottomOffset - geometry.navigationHeight),
+    ).toBeLessThanOrEqual(1);
+    expect(Math.abs(geometry.verticalGap)).toBeLessThanOrEqual(1);
+    expect(Math.abs(geometry.viewportBottomGap)).toBeLessThanOrEqual(1);
+  }
+
+  expectMobileFrameGeometry(await readMobileFrameGeometry());
+
+  await mobilePrimary.getByRole('link', { name: 'Map', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Regional map' }),
+  ).toBeVisible();
+  const pageScroll = await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
     return {
-      baseNavigationHeight: getComputedStyle(shell)
-        .getPropertyValue('--mobile-nav-base-height')
-        .trim(),
-      deckBottomOffset: Number.parseFloat(getComputedStyle(deck).bottom),
-      navigationMinHeight: Number.parseFloat(
-        getComputedStyle(navigation).minHeight,
-      ),
-      verticalGap: navigationBounds.top - deckBounds.bottom,
-      viewportBottomGap: window.innerHeight - navigationBounds.bottom,
+      scrollHeight: document.documentElement.scrollHeight,
+      scrollY: window.scrollY,
+      viewportHeight: window.innerHeight,
     };
   });
-  expect(mobileFrameGeometry.baseNavigationHeight).not.toBe('');
-  expect(mobileFrameGeometry.navigationMinHeight).toBeGreaterThanOrEqual(48);
-  expect(mobileFrameGeometry.deckBottomOffset).toBe(
-    mobileFrameGeometry.navigationMinHeight,
-  );
-  expect(Math.abs(mobileFrameGeometry.verticalGap)).toBeLessThanOrEqual(1);
-  expect(Math.abs(mobileFrameGeometry.viewportBottomGap)).toBeLessThanOrEqual(
-    1,
-  );
+  expect(pageScroll.scrollHeight).toBeGreaterThan(pageScroll.viewportHeight);
+  expect(pageScroll.scrollY).toBeGreaterThan(0);
+  expectMobileFrameGeometry(await readMobileFrameGeometry());
 
   await mobilePrimary.getByRole('button', { name: 'More' }).click();
   const moreDrawer = page.getByRole('dialog');
