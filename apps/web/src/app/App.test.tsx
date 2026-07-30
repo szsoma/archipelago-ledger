@@ -7,6 +7,36 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GameActions } from '../game/game-context';
 import { App } from './App';
 
+vi.mock('../auth/AuthProvider', () => ({
+  useAuth: () => ({
+    state: { status: 'guest', configured: false },
+    requestCode: vi.fn(),
+    verifyCode: vi.fn(),
+    resetToGuest: vi.fn(),
+    signOut: vi.fn(),
+  }),
+}));
+
+vi.mock('../game/game-context', () => ({
+  useGame: () => ({
+    status: 'ready' as const,
+    error: null,
+    view: null,
+    actions: null as unknown as GameActions,
+    syncState: { status: 'saved-local' as const },
+    saveActions: {
+      retrySync: vi.fn(),
+      resolveSaveConflict: vi.fn(),
+      prepareSignOut: vi.fn().mockResolvedValue('ready' as const),
+      listRecoveries: vi.fn().mockResolvedValue([]),
+      restoreRecovery: vi.fn(),
+      deleteRecovery: vi.fn(),
+      exportRecovery: vi.fn(),
+    },
+  }),
+  GameProvider: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 vi.mock('../map/create-map-scene', () => ({
   createMapScene: vi.fn().mockResolvedValue({ destroy: vi.fn() }),
 }));

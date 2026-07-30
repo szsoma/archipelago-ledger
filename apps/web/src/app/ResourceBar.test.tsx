@@ -13,7 +13,14 @@ it('shows the command deck resources and opens the captain profile', async () =>
   const view = toGameView(createWorld(42));
   view.player.cargo.grain.quantity = 12;
 
-  render(<ResourceBar view={view} onOpenProfile={onOpenProfile} />);
+  render(
+    <ResourceBar
+      view={view}
+      authState={{ status: 'guest', configured: false }}
+      syncState={{ status: 'saved-local' }}
+      onOpenProfile={onOpenProfile}
+    />,
+  );
 
   if (view.location.kind !== 'docked') {
     throw new Error('Test expects a docked starting location');
@@ -46,7 +53,14 @@ it('shows an at-sea destination', () => {
   const destination = 'coral-reach';
   const view = toGameView(depart(createWorld(42), destination));
 
-  render(<ResourceBar view={view} onOpenProfile={vi.fn()} />);
+  render(
+    <ResourceBar
+      view={view}
+      authState={{ status: 'guest', configured: false }}
+      syncState={{ status: 'saved-local' }}
+      onOpenProfile={vi.fn()}
+    />,
+  );
 
   expect(screen.getByText(`To ${PORTS_BY_ID[destination].name}`)).toBeVisible();
 });

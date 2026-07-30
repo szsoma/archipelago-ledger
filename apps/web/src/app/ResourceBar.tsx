@@ -1,11 +1,26 @@
 import { PORTS_BY_ID, SHIP_CLASSES_BY_ID } from '@archipelago/content';
 import type { GameView } from '@archipelago/simulation';
+import type { AuthState } from '../auth/auth-types';
+import type { SyncState } from '../persistence/save-sync-coordinator';
+
+const SYNC_LABELS: Record<SyncState['status'], string> = {
+  'saved-local': 'Saved locally',
+  syncing: 'Syncing',
+  synced: 'Synced',
+  offline: 'Offline',
+  conflict: 'Conflict',
+  'sync-failed': 'Sync failed',
+};
 
 export function ResourceBar({
   view,
+  authState,
+  syncState,
   onOpenProfile,
 }: {
   view: GameView;
+  authState: AuthState;
+  syncState: SyncState;
   onOpenProfile: () => void;
 }) {
   const shipClass = SHIP_CLASSES_BY_ID[view.player.ship.classId];
@@ -20,6 +35,15 @@ export function ResourceBar({
       : `To ${PORTS_BY_ID[view.location.voyage.to].name}`;
   const cargoLabel = `Cargo ${cargoUsed} of ${shipClass.cargoCapacity}`;
 
+  const profileLabel =
+    authState.status === 'authenticated'
+      ? `Captain profile: ${authState.identity.email}`
+      : 'Captain profile: Guest';
+  const profileDisplay =
+    authState.status === 'authenticated'
+      ? authState.identity.email
+      : 'Guest';
+
   return (
     <header className="command-resource-bar">
       <div className="resource-location">
@@ -27,7 +51,10 @@ export function ResourceBar({
         <span>Day {day}</span>
       </div>
 
-      <span className="resource-token" aria-label={`${view.player.money} Réal`}>
+      <span
+        className="resource-token"
+        aria-label={`${view.player.money} Réal`}
+      >
         <span aria-hidden="true">🪙</span>
         <span className="lg:hidden" aria-hidden="true">
           {view.player.money}
@@ -51,19 +78,19 @@ export function ResourceBar({
       </span>
 
       <span aria-live="polite" aria-atomic="true">
-        Saved locally
+        {SYNC_LABELS[syncState.status]}
       </span>
 
       <button
         type="button"
-        aria-label="Captain profile: Guest"
+        aria-label={profileLabel}
         onClick={onOpenProfile}
       >
         <span aria-hidden="true">⚓</span>
         <span className="lg:hidden" aria-hidden="true">
-          Guest
+          {profileDisplay}
         </span>
-        <span className="hidden lg:inline">Captain profile: Guest</span>
+        <span className="hidden lg:inline">{profileLabel}</span>
       </button>
     </header>
   );

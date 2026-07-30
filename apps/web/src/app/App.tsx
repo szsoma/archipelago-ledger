@@ -1,6 +1,8 @@
 import type { GameView } from '@archipelago/simulation';
 import { useEffect, useMemo, type ReactNode } from 'react';
+import { useAuth } from '../auth/AuthProvider';
 import type { GameActions } from '../game/game-context';
+import { useGame } from '../game/game-context';
 import { ContractsScreen } from '../screens/ContractsScreen';
 import { FleetScreen } from '../screens/FleetScreen';
 import { LedgerScreen } from '../screens/LedgerScreen';
@@ -40,6 +42,14 @@ export function App({
     () => buildIntelligence(view, selectedPortId),
     [view, selectedPortId],
   );
+  const {
+    state: authState,
+    requestCode,
+    verifyCode,
+    resetToGuest,
+    signOut,
+  } = useAuth();
+  const { syncState, saveActions } = useGame();
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -97,9 +107,16 @@ export function App({
     <CommandDeckShell
       view={view}
       actions={actions}
+      saveActions={saveActions}
       screenState={screenState}
       intelligence={intelligence}
       quote={quote}
+      authState={authState}
+      syncState={syncState}
+      requestCode={requestCode}
+      verifyCode={verifyCode}
+      resetToGuest={resetToGuest}
+      signOut={signOut}
     >
       {content[screenState.screen]}
     </CommandDeckShell>

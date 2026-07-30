@@ -3,7 +3,7 @@ import '../test/setup';
 import { createWorld, toGameView } from '@archipelago/simulation';
 import { render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { GameActions } from '../game/game-context';
+import type { GameActions, SaveActions } from '../game/game-context';
 import { CommandDeckShell } from './CommandDeckShell';
 import { buildIntelligence } from './intelligence';
 import type { ScreenState } from './screen-state';
@@ -16,6 +16,19 @@ const actions: GameActions = {
   importBackup: vi.fn(),
   startNewGame: vi.fn(),
 };
+
+const saveActions: SaveActions = {
+  retrySync: vi.fn(),
+  resolveSaveConflict: vi.fn(),
+  prepareSignOut: vi.fn().mockResolvedValue('ready' as const),
+  listRecoveries: vi.fn().mockResolvedValue([]),
+  restoreRecovery: vi.fn(),
+  deleteRecovery: vi.fn(),
+  exportRecovery: vi.fn(),
+};
+
+const authState = { status: 'guest' as const, configured: false };
+const syncState = { status: 'saved-local' as const };
 
 function ThrowingWorkspace(): never {
   throw new Error('Broken workspace');
@@ -33,9 +46,16 @@ it('resets the workspace error fallback when the screen changes', () => {
     <CommandDeckShell
       view={view}
       actions={actions}
+      saveActions={saveActions}
       screenState={screenState}
       intelligence={intelligence}
       quote={null}
+      authState={authState}
+      syncState={syncState}
+      requestCode={vi.fn()}
+      verifyCode={vi.fn()}
+      resetToGuest={vi.fn()}
+      signOut={vi.fn()}
     >
       {children}
     </CommandDeckShell>

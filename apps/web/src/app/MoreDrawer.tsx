@@ -1,7 +1,9 @@
 import type { GameView } from '@archipelago/simulation';
 import { useId, type ReactNode } from 'react';
 import { Modal } from '../components/Modal';
+import type { AuthState } from '../auth/auth-types';
 import type { GameActions } from '../game/game-context';
+import type { SyncState } from '../persistence/save-sync-coordinator';
 import { BackupControls } from './BackupControls';
 import { ScreenLink } from './ScreenLink';
 import type { ScreenId } from './screen-state';
@@ -32,18 +34,28 @@ export function MoreDrawer({
   open,
   view,
   actions,
+  authState,
+  syncState,
   onClose,
   onOpenCaptainsLog,
   onOpenPrices,
   onOpenShortcuts,
+  onOpenAccount,
+  onOpenRecoveries,
+  onSignOut,
 }: {
   open: boolean;
   view: GameView;
   actions: GameActions;
+  authState?: AuthState;
+  syncState?: SyncState;
   onClose: () => void;
   onOpenCaptainsLog: () => void;
   onOpenPrices: () => void;
   onOpenShortcuts: () => void;
+  onOpenAccount?: () => void;
+  onOpenRecoveries?: () => void;
+  onSignOut?: () => void;
 }): ReactNode {
   const headingId = useId();
 
@@ -53,6 +65,27 @@ export function MoreDrawer({
     onClose();
     openTarget();
   }
+
+  const profileLabel =
+    authState?.status === 'authenticated'
+      ? `Captain profile: ${authState.identity.email}`
+      : 'Captain profile: Guest';
+
+  const isGuest = !authState || authState.status !== 'authenticated';
+  const configured = authState?.status === 'guest'
+    ? authState.configured
+    : !isGuest;
+
+  const syncLabel = syncState
+    ? {
+        'saved-local': 'Saved locally',
+        syncing: 'Syncing',
+        synced: 'Synced',
+        offline: 'Offline',
+        conflict: 'Conflict',
+        'sync-failed': 'Sync failed',
+      }[syncState.status]
+    : null;
 
   return (
     <Modal
@@ -65,7 +98,8 @@ export function MoreDrawer({
           <h2 id={headingId} className="text-parchment">
             More commands
           </h2>
-          <p>Captain profile: Guest</p>
+          <p>{profileLabel}</p>
+          {syncLabel && <p className="text-xs">Sync: {syncLabel}</p>}
         </div>
         <button type="button" className="ledger-btn" onClick={onClose}>
           <span className="ledger-btn-text">Close</span>
@@ -89,6 +123,51 @@ export function MoreDrawer({
       </nav>
 
       <div className="mt-4 grid gap-2">
+        {isGuest && configured && onOpenAccount && (
+          <button
+            type="button"
+            className="ledger-btn justify-start"
+            onClick={() => closeThen(onOpenAccount)}
+          >
+            <span className="ledger-btn-text">Sync this game</span>
+          </button>
+        )}
+        {isGuest && !configured && (
+          <p className="text-xs text-gray-400">
+            Cloud sync unavailable. Set VITE_SUPABASE_URL and
+            VITE_SUPABASE_PUBLISHABLE_KEY to enable.
+          </p>
+        )}
+        {!isGuest && onOpenAccount && (
+          <button
+            type="button"
+            className="ledger-btn justify-start"
+            onClick={() => closeThen(onOpenAccount)}
+          >
+            <span className="ledger-btn-text">Account</span>
+          </button>
+        )}
+        {!isGuest && onOpenRecoveries && (
+          <button
+            type="button"
+            className="ledger-btn justify-start"
+            onClick={() => closeThen(onOpenRecoveries)}
+          >
+            <span className="ledger-btn-text">Recovery saves</span>
+          </button>
+        )}
+        {!isGuest && onSignOut && (
+          <button
+            type="button"
+            className="ledger-btn justify-start"
+            onClick={() => {
+              onClose();
+              onSignOut();
+            }}
+          >
+            <span className="ledger-btn-text">Sign out</span>
+          </button>
+        )}
         <button
           type="button"
           className="ledger-btn justify-start"
