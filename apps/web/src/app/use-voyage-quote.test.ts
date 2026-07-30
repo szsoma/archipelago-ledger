@@ -7,7 +7,7 @@ import {
   type GameView,
   type VoyageQuote,
 } from '@archipelago/simulation';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { GameActions } from '../game/game-context';
 import { useVoyageQuote } from './use-voyage-quote';
@@ -17,6 +17,16 @@ const nassauQuote: VoyageQuote = {
   from: 'azurehaven',
   to: 'bellwater',
   hours: 18,
+  cost: 3,
+  risk: 'low',
+  discoversPort: true,
+};
+
+const portRoyalQuote: VoyageQuote = {
+  routeId: 'azurehaven-coral-reach',
+  from: 'azurehaven',
+  to: 'coral-reach',
+  hours: 12,
   cost: 3,
   risk: 'low',
   discoversPort: true,
@@ -68,6 +78,53 @@ describe('useVoyageQuote', () => {
 
     expect(result.current.quote).toBeNull();
     expect(result.current.quoteError).toBeNull();
+  });
+
+  it('ignores a stale response and accepts the current selection response', async () => {
+    let resolveStale: ((quote: VoyageQuote) => void) | undefined;
+    let resolveCurrent: ((quote: VoyageQuote) => void) | undefined;
+    const quoteVoyage = vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise<VoyageQuote>((resolve) => {
+            resolveStale = resolve;
+          }),
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise<VoyageQuote>((resolve) => {
+            resolveCurrent = resolve;
+          }),
+      );
+    const actions = createActions(quoteVoyage);
+    const view = toGameView(createWorld(42));
+    const { result, rerender } = renderHook(
+      ({ selectedPortId }: { selectedPortId: PortId }) =>
+        useVoyageQuote(view, actions, selectedPortId),
+      { initialProps: { selectedPortId: 'bellwater' as PortId } },
+    );
+
+    expect(quoteVoyage).toHaveBeenCalledWith('bellwater');
+    rerender({ selectedPortId: 'coral-reach' });
+    expect(quoteVoyage).toHaveBeenLastCalledWith('coral-reach');
+
+    const settleStale = resolveStale;
+    if (!settleStale) throw new Error('Stale quote request was not started');
+    await act(async () => {
+      settleStale(nassauQuote);
+      await Promise.resolve();
+    });
+    expect(result.current.quote).toBeNull();
+
+    const settleCurrent = resolveCurrent;
+    if (!settleCurrent)
+      throw new Error('Current quote request was not started');
+    await act(async () => {
+      settleCurrent(portRoyalQuote);
+      await Promise.resolve();
+    });
+    expect(result.current.quote).toEqual(portRoyalQuote);
   });
 
   it('exposes the rejection message', async () => {
