@@ -22,7 +22,7 @@ function ClosingScreenLink({
       <ScreenLink
         screen={screen}
         className="ledger-btn w-full justify-start"
-        onBeforeNavigate={onClose}
+        onNavigate={onClose}
       >
         <span className="ledger-btn-text">{children}</span>
       </ScreenLink>
@@ -71,10 +71,16 @@ export function MoreDrawer({
       ? `Captain profile: ${authState.identity.email}`
       : 'Captain profile: Guest';
 
-  const isGuest = !authState || authState.status !== 'authenticated';
-  const configured = authState?.status === 'guest'
-    ? authState.configured
-    : !isGuest;
+  const isGuest =
+    !authState || authState.status === 'guest' || authState.status === 'initializing';
+  const configured =
+    authState?.status === 'guest'
+      ? authState.configured
+      : authState?.status === 'authenticated' ||
+          authState?.status === 'code-sent' ||
+          authState?.status === 'verifying' ||
+          authState?.status === 'error';
+  const resolved = authState?.status !== 'initializing';
 
   const syncLabel = syncState
     ? {
@@ -132,7 +138,7 @@ export function MoreDrawer({
             <span className="ledger-btn-text">Sync this game</span>
           </button>
         )}
-        {isGuest && !configured && (
+        {isGuest && resolved && !configured && (
           <p className="text-xs text-gray-400">
             Cloud sync unavailable. Set VITE_SUPABASE_URL and
             VITE_SUPABASE_PUBLISHABLE_KEY to enable.

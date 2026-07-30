@@ -32,8 +32,8 @@ export function ScreenLink({
       return;
     }
     event.preventDefault();
-    navigateToScreen({ screen }, 'push', hash);
     onNavigate?.();
+    navigateToScreen({ screen }, 'push', hash);
     if (hash) {
       window.setTimeout(
         () => document.querySelector<HTMLElement>(hash)?.scrollIntoView?.(),
