@@ -94,7 +94,11 @@ export function Navigation({
   );
 }
 
-export function NavigationRail({ active }: { active: ScreenId }): ReactNode {
+export function NavigationRail({
+  active,
+}: {
+  active: WorkspaceScreenId;
+}): ReactNode {
   return (
     <nav
       aria-label="Primary"
@@ -124,7 +128,7 @@ export function MobileNavigation({
   active,
   onOpenMore,
 }: {
-  active: ScreenId;
+  active: WorkspaceScreenId;
   onOpenMore: () => void;
 }): ReactNode {
   return (
