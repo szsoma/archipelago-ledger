@@ -88,4 +88,12 @@ test('More restores its opener after close and a drawer transition', async ({
     .click();
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
   await expect(moreButton).toBeFocused();
+
+  await moreButton.click();
+  await page
+    .getByRole('dialog')
+    .getByRole('link', { name: 'Shipyard' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Shipyard' })).toBeVisible();
+  await expect(page.getByRole('main')).toBeFocused();
 });

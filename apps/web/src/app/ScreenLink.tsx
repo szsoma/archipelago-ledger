@@ -10,6 +10,7 @@ interface ScreenLinkProps {
   children: ReactNode;
   className?: string;
   current?: boolean;
+  onBeforeNavigate?: () => void;
   onNavigate?: () => void;
   hash?: string;
 }
@@ -19,6 +20,7 @@ export function ScreenLink({
   children,
   className,
   current = false,
+  onBeforeNavigate,
   onNavigate,
   hash = '',
 }: ScreenLinkProps) {
@@ -35,6 +37,7 @@ export function ScreenLink({
     }
 
     event.preventDefault();
+    onBeforeNavigate?.();
     navigateToScreen({ screen }, 'push', hash);
     onNavigate?.();
 

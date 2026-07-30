@@ -249,6 +249,21 @@ describe('App shell', () => {
     expect(screen.getByRole('heading', { name: 'Shipyard' })).toBeVisible();
   });
 
+  it('focuses the workspace when More navigation changes the screen', async () => {
+    const user = userEvent.setup();
+    renderApp();
+    const workspace = screen.getByRole('main');
+
+    await user.click(screen.getByRole('button', { name: 'More' }));
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('link', {
+        name: 'Shipyard',
+      }),
+    );
+
+    await waitFor(() => expect(workspace).toHaveFocus());
+  });
+
   it('restores the browser-selected workspace on popstate', () => {
     window.history.replaceState(null, '', '/?screen=fleet');
     renderApp();

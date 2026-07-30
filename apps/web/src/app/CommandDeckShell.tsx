@@ -33,14 +33,20 @@ export function CommandDeckShell({
   const [overlay, setOverlay] = useState<Overlay>(null);
   const workspaceRef = useRef<HTMLElement>(null);
   const previousScreen = useRef(screenState.screen);
+  const currentScreen = useRef(screenState.screen);
   const previousOverlay = useRef<Overlay>(null);
-  const overlayOpener = useRef<HTMLElement | null>(null);
+  const overlayOpener = useRef<{
+    element: HTMLElement;
+    screen: ScreenState['screen'];
+  } | null>(null);
 
   function openOverlay(nextOverlay: Exclude<Overlay, null>): void {
     if (overlay === null) {
       const activeElement = document.activeElement;
       overlayOpener.current =
-        activeElement instanceof HTMLElement ? activeElement : null;
+        activeElement instanceof HTMLElement
+          ? { element: activeElement, screen: screenState.screen }
+          : null;
     }
     setOverlay(nextOverlay);
   }
@@ -49,11 +55,16 @@ export function CommandDeckShell({
     setOverlay(null);
   }
 
+  currentScreen.current = screenState.screen;
+
   useEffect(() => {
     if (previousScreen.current === screenState.screen) return;
 
     previousScreen.current = screenState.screen;
-    workspaceRef.current?.focus({ preventScroll: true });
+    const focusFrame = window.requestAnimationFrame(() => {
+      workspaceRef.current?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(focusFrame);
   }, [screenState.screen]);
 
   useEffect(() => {
@@ -63,7 +74,12 @@ export function CommandDeckShell({
     if (wasOpen && overlay === null) {
       const opener = overlayOpener.current;
       overlayOpener.current = null;
-      opener?.focus({ preventScroll: true });
+      const focusFrame = window.requestAnimationFrame(() => {
+        if (opener?.screen === currentScreen.current) {
+          opener.element.focus({ preventScroll: true });
+        }
+      });
+      return () => window.cancelAnimationFrame(focusFrame);
     }
   }, [overlay]);
 

@@ -1,5 +1,5 @@
 import type { GameView } from '@archipelago/simulation';
-import { useId, type MouseEvent, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Modal } from '../components/Modal';
 import type { GameActions } from '../game/game-context';
 import { BackupControls } from './BackupControls';
@@ -15,24 +15,13 @@ function ClosingScreenLink({
   children: ReactNode;
   onClose: () => void;
 }): ReactNode {
-  function closeBeforeNavigation(event: MouseEvent<HTMLLIElement>): void {
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return;
-    }
-
-    onClose();
-  }
-
   return (
-    <li onClickCapture={closeBeforeNavigation}>
-      <ScreenLink screen={screen} className="ledger-btn w-full justify-start">
+    <li>
+      <ScreenLink
+        screen={screen}
+        className="ledger-btn w-full justify-start"
+        onBeforeNavigate={onClose}
+      >
         <span className="ledger-btn-text">{children}</span>
       </ScreenLink>
     </li>
