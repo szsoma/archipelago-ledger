@@ -1,10 +1,19 @@
 // @vitest-environment jsdom
 import '../test/setup';
 import { createWorld, depart, toGameView } from '@archipelago/simulation';
-import { fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { KeyboardShortcutsModal } from '../components/KeyboardShortcutsModal';
 import type { GameActions } from '../game/game-context';
+import { BackupControls } from './BackupControls';
 import { MoreDrawer } from './MoreDrawer';
 
 const actions: GameActions = {
@@ -15,6 +24,10 @@ const actions: GameActions = {
   importBackup: vi.fn(),
   startNewGame: vi.fn(),
 };
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('MoreDrawer', () => {
   beforeEach(() => {
@@ -176,4 +189,120 @@ describe('MoreDrawer', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
+});
+
+describe('BackupControls', () => {
+  it('names the latest revision and revokes its URL if download fails', async () => {
+    const user = userEvent.setup();
+    const view = toGameView(createWorld(42));
+    view.revision = 17;
+    const backup = new Blob(['backup'], { type: 'application/json' });
+    const exportBackup = vi.fn().mockResolvedValue(backup);
+    const backupActions: GameActions = { ...actions, exportBackup };
+    const createObjectURL = vi
+      .spyOn(URL, 'createObjectURL')
+      .mockReturnValue('blob:backup');
+    const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL');
+    const clickAnchor = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => {
+        throw new Error('Browser download failed');
+      });
+
+    render(<BackupControls view={view} actions={backupActions} />);
+    await user.click(
+      screen.getByRole('button', { name: 'Export latest save' }),
+    );
+
+    await waitFor(() => {
+      expect(revokeObjectURL).toHaveBeenCalledWith('blob:backup');
+    });
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Browser download failed',
+    );
+    expect(exportBackup).toHaveBeenCalledOnce();
+    expect(createObjectURL).toHaveBeenCalledWith(backup);
+    expect((clickAnchor.mock.contexts[0] as HTMLAnchorElement).download).toBe(
+      'archipelago-ledger-r17.json',
+    );
+    expect(
+      screen.getByRole('heading', { level: 4, name: 'Save safety' }),
+    ).toBeVisible();
+  });
+
+  it('forwards an imported backup file', async () => {
+    const user = userEvent.setup();
+    const importBackup = vi.fn();
+    const backupActions: GameActions = { ...actions, importBackup };
+    const file = new File(['backup'], 'backup.json', {
+      type: 'application/json',
+    });
+
+    render(
+      <BackupControls
+        view={toGameView(createWorld(42))}
+        actions={backupActions}
+      />,
+    );
+    await user.upload(screen.getByLabelText('Import a backup'), file);
+
+    expect(importBackup).toHaveBeenCalledWith(file);
+  });
+
+  it('disables export and reports rejected backups accessibly', async () => {
+    const user = userEvent.setup();
+    let rejectExport: (reason?: unknown) => void = () => undefined;
+    const exportBackup = vi.fn(
+      () =>
+        new Promise<Blob>((_resolve, reject) => {
+          rejectExport = reject;
+        }),
+    );
+    const backupActions: GameActions = { ...actions, exportBackup };
+
+    render(
+      <BackupControls
+        view={toGameView(createWorld(42))}
+        actions={backupActions}
+      />,
+    );
+    const exportButton = screen.getByRole('button', {
+      name: 'Export latest save',
+    });
+    await user.click(exportButton);
+    expect(exportButton).toBeDisabled();
+
+    await act(async () => {
+      rejectExport(new Error('Backup export failed'));
+      await Promise.resolve();
+    });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Backup export failed',
+    );
+    expect(exportButton).toBeEnabled();
+  });
+});
+
+it('shows the exact keyboard shortcut copy', () => {
+  render(<KeyboardShortcutsModal onClose={vi.fn()} />);
+
+  const rows = within(screen.getByRole('table'))
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) =>
+      within(row)
+        .getAllByRole('cell')
+        .map((cell) => cell.textContent),
+    );
+
+  expect(rows).toEqual([
+    ['1', 'Open Map'],
+    ['2', 'Open Port'],
+    ['3', 'Open Fleet'],
+    ['4', 'Open Contracts'],
+    ['5', 'Open Ledger'],
+    ['?', 'Show this help'],
+    ['Esc', 'Close dialogs and drawers'],
+  ]);
 });

@@ -1,5 +1,5 @@
 import type { GameView } from '@archipelago/simulation';
-import { useId, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import type { GameActions } from '../game/game-context';
 import { StorageStatus } from '../persistence/StorageStatus';
 
@@ -11,15 +11,29 @@ export function BackupControls({
   actions: GameActions;
 }): ReactNode {
   const headingId = useId();
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   async function downloadBackup(): Promise<void> {
-    const blob = await actions.exportBackup();
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `archipelago-ledger-r${view.revision}.json`;
-    anchor.click();
-    URL.revokeObjectURL(url);
+    setIsExporting(true);
+    setExportError(null);
+    let url: string | undefined;
+
+    try {
+      const blob = await actions.exportBackup();
+      url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `archipelago-ledger-r${view.revision}.json`;
+      anchor.click();
+    } catch (reason) {
+      setExportError(
+        reason instanceof Error ? reason.message : 'Could not export backup.',
+      );
+    } finally {
+      if (url) URL.revokeObjectURL(url);
+      setIsExporting(false);
+    }
   }
 
   return (
@@ -30,10 +44,12 @@ export function BackupControls({
       <button
         type="button"
         className="ledger-btn"
+        disabled={isExporting}
         onClick={() => void downloadBackup()}
       >
         <span className="ledger-btn-text">Export latest save</span>
       </button>
+      {exportError ? <p role="alert">{exportError}</p> : null}
       <label className="mt-4 grid gap-2 justify-items-start">
         Import a backup
         <input
@@ -46,7 +62,7 @@ export function BackupControls({
           className="border-0 bg-transparent px-0"
         />
       </label>
-      <h3 className="mt-4">Save safety</h3>
+      <h4 className="mt-4">Save safety</h4>
       <StorageStatus />
     </section>
   );
