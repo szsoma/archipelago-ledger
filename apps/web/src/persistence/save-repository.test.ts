@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto';
+import Dexie from 'dexie';
 import { createWorld } from '@archipelago/simulation';
 import { afterEach, describe, expect, it } from 'vitest';
 import { exportLatestBackup, importBackup } from './backup';
 import { createGameDatabase, type GameDatabase } from './database';
-import { SaveRepository } from './save-repository';
+import { SaveRepository, sha256 } from './save-repository';
 
 let database: GameDatabase | null = null;
 
@@ -79,6 +80,50 @@ describe('SaveRepository', () => {
 
     await expect(importBackup(blob, repository)).rejects.toThrow(/checksum/i);
     expect(await repository.loadLatest()).toBeNull();
+  });
+
+  it('migrates version 1 saves into one stable guest campaign', async () => {
+    const name = `migration-test-${crypto.randomUUID()}`;
+    const legacy = new Dexie(name);
+    legacy.version(1).stores({
+      saves: 'id, kind, revision, createdAt, complete',
+    });
+    const snapshot = createWorld(42);
+    await legacy.table('saves').bulkAdd([
+      {
+        id: 'autosave-0-legacy',
+        kind: 'autosave',
+        revision: 0,
+        createdAt: 10,
+        complete: 1,
+        checksum: await sha256(snapshot),
+        snapshot,
+      },
+      {
+        id: 'suspend',
+        kind: 'suspend',
+        revision: 0,
+        createdAt: 10,
+        complete: 1,
+        checksum: await sha256(snapshot),
+        snapshot,
+      },
+    ]);
+    legacy.close();
+
+    database = createGameDatabase(name);
+    await database.open();
+    const guest = await database.settings.get('guestOwnerId');
+    const campaigns = await database.campaigns.toArray();
+    const saves = await database.saves.toArray();
+
+    expect(guest?.value).toMatch(/^guest:/);
+    expect(campaigns).toHaveLength(1);
+    expect(campaigns[0]?.ownerId).toBe(guest?.value);
+    expect(new Set(saves.map((record) => record.saveId))).toEqual(
+      new Set([campaigns[0]?.saveId]),
+    );
+    expect(saves.every((record) => record.ownerId === guest?.value)).toBe(true);
   });
 
   it('falls back to the newest valid snapshot when the latest is corrupt', async () => {
