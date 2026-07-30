@@ -41,13 +41,26 @@ test('trade sheet closes with Escape', async ({ page }) => {
   await expect(dialog).toBeHidden();
 });
 
-test('prices modal heading is not covered by the sidebar', async ({ page }) => {
+test('prices modal heading is not covered by the sidebar', async ({
+  page,
+}, testInfo) => {
   await page.goto('/');
   await expect(
     page.getByRole('heading', { name: 'Regional map' }),
   ).toBeVisible();
 
-  await page.getByRole('button', { name: 'Prices' }).click();
+  if (testInfo.project.name === 'mobile') {
+    await page.getByRole('button', { name: 'More' }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Prices' })
+      .click();
+  } else {
+    await page
+      .getByLabel('Intelligence')
+      .getByRole('button', { name: 'Prices' })
+      .click();
+  }
   const heading = page.getByRole('heading', { name: 'Market prices' });
   await expect(heading).toBeVisible();
   const box = await heading.boundingBox();

@@ -29,7 +29,7 @@ test('production journey stays within initial interaction budgets', async ({
   );
   expect(performance.now() - shellStarted).toBeLessThan(3_000);
 
-  await page.getByRole('button', { name: 'Port', exact: true }).click();
+  await page.getByRole('link', { name: 'Port', exact: true }).click();
   await page.getByRole('button', { name: 'Buy Grain' }).click();
   const confirm = page.getByRole('button', { name: 'Confirm purchase' });
   await expect(confirm).toBeEnabled();
