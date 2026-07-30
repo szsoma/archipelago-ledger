@@ -102,10 +102,10 @@ describe('screen state', () => {
     const removeEventListener = vi.spyOn(window, 'removeEventListener');
     const { unmount } = renderHook(() => useScreenState());
     const popstateListener = addEventListener.mock.calls.find(
-      ([type]) => type === 'popstate',
+      ([type]) => String(type) === 'popstate',
     )?.[1];
     const screenChangeListener = addEventListener.mock.calls.find(
-      ([type]) => type === 'archipelago:screenchange',
+      ([type]) => String(type) === 'archipelago:screenchange',
     )?.[1];
 
     expect(popstateListener).toBeTypeOf('function');
@@ -136,11 +136,12 @@ describe('ScreenLink', () => {
   it('renders link semantics and intercepts an unmodified primary click', () => {
     const onNavigate = vi.fn();
     render(
-      createElement(
-        ScreenLink,
-        { screen: 'fleet', current: true, onNavigate },
-        'Fleet',
-      ),
+      createElement(ScreenLink, {
+        screen: 'fleet',
+        current: true,
+        onNavigate,
+        children: 'Fleet',
+      }),
     );
     const link = screen.getByRole('link', { name: 'Fleet' });
 
@@ -158,7 +159,13 @@ describe('ScreenLink', () => {
       defaultPreventedAtDocument.push(event.defaultPrevented);
       event.preventDefault();
     };
-    render(createElement(ScreenLink, { screen: 'fleet', onNavigate }, 'Fleet'));
+    render(
+      createElement(ScreenLink, {
+        screen: 'fleet',
+        onNavigate,
+        children: 'Fleet',
+      }),
+    );
     const link = screen.getByRole('link', { name: 'Fleet' });
     document.addEventListener('click', preventDocumentNavigation);
 
@@ -182,11 +189,11 @@ describe('ScreenLink', () => {
       createElement(
         'div',
         null,
-        createElement(
-          ScreenLink,
-          { screen: 'port', hash: '#manifest' },
-          'Manifest',
-        ),
+        createElement(ScreenLink, {
+          screen: 'port',
+          hash: '#manifest',
+          children: 'Manifest',
+        }),
         createElement('div', {
           id: 'manifest',
           ref: (element) => {
