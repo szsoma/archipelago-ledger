@@ -1,9 +1,43 @@
 import type { GameView } from '@archipelago/simulation';
-import { useId, type ReactNode } from 'react';
+import { useId, type MouseEvent, type ReactNode } from 'react';
 import { Modal } from '../components/Modal';
 import type { GameActions } from '../game/game-context';
 import { BackupControls } from './BackupControls';
 import { ScreenLink } from './ScreenLink';
+import type { ScreenId } from './screen-state';
+
+function ClosingScreenLink({
+  screen,
+  children,
+  onClose,
+}: {
+  screen: ScreenId;
+  children: ReactNode;
+  onClose: () => void;
+}): ReactNode {
+  function closeBeforeNavigation(event: MouseEvent<HTMLLIElement>): void {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    onClose();
+  }
+
+  return (
+    <li onClickCapture={closeBeforeNavigation}>
+      <ScreenLink screen={screen} className="ledger-btn w-full justify-start">
+        <span className="ledger-btn-text">{children}</span>
+      </ScreenLink>
+    </li>
+  );
+}
 
 export function MoreDrawer({
   open,
@@ -51,34 +85,16 @@ export function MoreDrawer({
 
       <nav aria-label="More workspaces" className="mt-4">
         <ul className="grid gap-2">
-          <li>
-            <ScreenLink
-              screen="contracts"
-              onNavigate={onClose}
-              className="ledger-btn w-full justify-start"
-            >
-              <span className="ledger-btn-text">Contracts</span>
-            </ScreenLink>
-          </li>
-          <li>
-            <ScreenLink
-              screen="ledger"
-              onNavigate={onClose}
-              className="ledger-btn w-full justify-start"
-            >
-              <span className="ledger-btn-text">Ledger</span>
-            </ScreenLink>
-          </li>
+          <ClosingScreenLink screen="contracts" onClose={onClose}>
+            Contracts
+          </ClosingScreenLink>
+          <ClosingScreenLink screen="ledger" onClose={onClose}>
+            Ledger
+          </ClosingScreenLink>
           {view.location.kind === 'docked' ? (
-            <li>
-              <ScreenLink
-                screen="shipyard"
-                onNavigate={onClose}
-                className="ledger-btn w-full justify-start"
-              >
-                <span className="ledger-btn-text">Shipyard</span>
-              </ScreenLink>
-            </li>
+            <ClosingScreenLink screen="shipyard" onClose={onClose}>
+              Shipyard
+            </ClosingScreenLink>
           ) : null}
         </ul>
       </nav>

@@ -76,35 +76,54 @@ describe('MoreDrawer', () => {
     expect(calls).toEqual(['close', 'shortcuts']);
   });
 
-  it('closes after secondary navigation and hides Shipyard at sea', async () => {
+  it('closes before secondary navigation changes the URL', async () => {
     const user = userEvent.setup();
-    const onClose = vi.fn();
-    const { rerender } = render(
+    const screensSeenOnClose: (string | null)[] = [];
+    render(
       <MoreDrawer
         open
         view={toGameView(createWorld(42))}
         actions={actions}
-        onClose={onClose}
+        onClose={() => {
+          screensSeenOnClose.push(
+            new URLSearchParams(window.location.search).get('screen'),
+          );
+        }}
         onOpenCaptainsLog={vi.fn()}
         onOpenPrices={vi.fn()}
         onOpenShortcuts={vi.fn()}
       />,
     );
 
-    await user.click(screen.getByRole('link', { name: 'Contracts' }));
-    expect(onClose).toHaveBeenCalledOnce();
+    for (const [label, destination] of [
+      ['Contracts', 'contracts'],
+      ['Ledger', 'ledger'],
+      ['Shipyard', 'shipyard'],
+    ] as const) {
+      window.history.replaceState(null, '', '/?seed=42');
 
-    rerender(
+      await user.click(screen.getByRole('link', { name: label }));
+
+      expect(screensSeenOnClose.at(-1)).toBeNull();
+      expect(new URLSearchParams(window.location.search).get('screen')).toBe(
+        destination,
+      );
+    }
+  });
+
+  it('hides Shipyard at sea', () => {
+    render(
       <MoreDrawer
         open
         view={toGameView(depart(createWorld(42), 'coral-reach'))}
         actions={actions}
-        onClose={onClose}
+        onClose={vi.fn()}
         onOpenCaptainsLog={vi.fn()}
         onOpenPrices={vi.fn()}
         onOpenShortcuts={vi.fn()}
       />,
     );
+
     expect(
       screen.queryByRole('link', { name: 'Shipyard' }),
     ).not.toBeInTheDocument();

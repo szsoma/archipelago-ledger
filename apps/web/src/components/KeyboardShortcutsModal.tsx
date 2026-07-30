@@ -8,7 +8,7 @@ const SHORTCUTS = [
   { keys: '4', action: 'Contracts' },
   { keys: '5', action: 'Ledger' },
   { keys: '?', action: 'Help' },
-  { keys: 'Esc', action: 'Close dialogs/drawers' },
+  { keys: 'Esc', action: 'Close dialogs and drawers' },
 ];
 
 export function KeyboardShortcutsModal({ onClose }: { onClose: () => void }) {
