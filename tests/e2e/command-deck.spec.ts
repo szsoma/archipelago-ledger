@@ -48,6 +48,36 @@ test('mobile command frame exposes drawers and 48px touch targets', async ({
   ).toBeHidden();
   await expect(page.getByLabel('Intelligence')).toBeHidden();
 
+  const mobileFrameGeometry = await page.evaluate(() => {
+    const shell = document.querySelector<HTMLElement>('.command-shell');
+    const deck = document.querySelector<HTMLElement>('.command-deck');
+    const navigation = document.querySelector<HTMLElement>(
+      '.command-mobile-navigation',
+    );
+    if (!shell || !deck || !navigation) {
+      throw new Error('Expected the mobile command frame');
+    }
+
+    const deckBounds = deck.getBoundingClientRect();
+    const navigationBounds = navigation.getBoundingClientRect();
+    return {
+      baseNavigationHeight: getComputedStyle(shell)
+        .getPropertyValue('--mobile-nav-base-height')
+        .trim(),
+      deckBottomOffset: Number.parseFloat(getComputedStyle(deck).bottom),
+      navigationMinHeight: Number.parseFloat(
+        getComputedStyle(navigation).minHeight,
+      ),
+      verticalGap: navigationBounds.top - deckBounds.bottom,
+    };
+  });
+  expect(mobileFrameGeometry.baseNavigationHeight).not.toBe('');
+  expect(mobileFrameGeometry.navigationMinHeight).toBeGreaterThanOrEqual(48);
+  expect(mobileFrameGeometry.deckBottomOffset).toBe(
+    mobileFrameGeometry.navigationMinHeight,
+  );
+  expect(Math.abs(mobileFrameGeometry.verticalGap)).toBeLessThanOrEqual(1);
+
   await mobilePrimary.getByRole('button', { name: 'More' }).click();
   const moreDrawer = page.getByRole('dialog');
   const captainsLog = moreDrawer.getByRole('button', {
@@ -80,24 +110,40 @@ test('mobile command frame exposes drawers and 48px touch targets', async ({
   expect(undersized).toEqual([]);
 });
 
-test('desktop restores the selected map port from the URL', async ({
+test('restores the selected map port from the URL', async ({
   page,
 }, testInfo) => {
-  test.skip(
-    testInfo.project.name !== 'desktop',
-    'The desktop intelligence rail exposes the restored comparison.',
+  const isMobile = testInfo.project.name === 'mobile';
+  await page.goto(
+    isMobile ? '/?screen=map&port=bellwater' : '/?screen=map&port=azurehaven',
   );
 
-  await page.goto('/?screen=map&port=azurehaven');
-
-  await expect(
-    page.getByRole('heading', { name: 'Market comparison: Tortuga' }),
-  ).toBeVisible();
+  if (isMobile) {
+    await expect(
+      page.getByRole('button', {
+        name: 'Plot route to Nassau',
+        exact: true,
+      }),
+    ).toHaveAttribute('aria-pressed', 'true');
+  } else {
+    await expect(
+      page.getByRole('heading', { name: 'Market comparison: Tortuga' }),
+    ).toBeVisible();
+  }
   await page.reload();
   await expect(
     page.getByRole('heading', { name: 'Regional map' }),
   ).toBeVisible();
-  await expect(
-    page.getByRole('heading', { name: 'Market comparison: Tortuga' }),
-  ).toBeVisible();
+  if (isMobile) {
+    await expect(
+      page.getByRole('button', {
+        name: 'Plot route to Nassau',
+        exact: true,
+      }),
+    ).toHaveAttribute('aria-pressed', 'true');
+  } else {
+    await expect(
+      page.getByRole('heading', { name: 'Market comparison: Tortuga' }),
+    ).toBeVisible();
+  }
 });

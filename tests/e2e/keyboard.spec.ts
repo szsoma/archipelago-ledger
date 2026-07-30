@@ -50,5 +50,31 @@ test('critical trade path works without pointer input', async ({
   await expect(page.getByText(/Grain: 1 at average \d+/)).toBeVisible({
     timeout: 5000,
   });
-  await expect(page.locator('body')).not.toHaveCSS('overflow-x', 'scroll');
+  const overflowGeometry = await page.evaluate(() => {
+    const workspace = document.getElementById('game-workspace');
+    if (!workspace) throw new Error('Expected the game workspace');
+
+    return [
+      {
+        region: 'document',
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      },
+      {
+        region: 'body',
+        scrollWidth: document.body.scrollWidth,
+        clientWidth: document.body.clientWidth,
+      },
+      {
+        region: 'workspace',
+        scrollWidth: workspace.scrollWidth,
+        clientWidth: workspace.clientWidth,
+      },
+    ];
+  });
+  expect(
+    overflowGeometry.filter(
+      ({ scrollWidth, clientWidth }) => scrollWidth > clientWidth,
+    ),
+  ).toEqual([]);
 });
