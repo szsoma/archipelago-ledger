@@ -2,15 +2,13 @@ import { useId } from 'react';
 import { Modal } from './Modal';
 
 const SHORTCUTS = [
-  { keys: '1', action: 'Open Map' },
-  { keys: '2', action: 'Open Port' },
-  { keys: '3', action: 'Open Shipyard' },
-  { keys: '4', action: 'Open Contracts' },
-  { keys: '5', action: 'Open Fleet' },
-  { keys: '6', action: 'Open Ledger' },
-  { keys: '7', action: 'Open Journal' },
-  { keys: '?', action: 'Show this help' },
-  { keys: 'Esc', action: 'Close modals' },
+  { keys: '1', action: 'Map' },
+  { keys: '2', action: 'Port' },
+  { keys: '3', action: 'Fleet' },
+  { keys: '4', action: 'Contracts' },
+  { keys: '5', action: 'Ledger' },
+  { keys: '?', action: 'Help' },
+  { keys: 'Esc', action: 'Close dialogs/drawers' },
 ];
 
 export function KeyboardShortcutsModal({ onClose }: { onClose: () => void }) {
